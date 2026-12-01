@@ -74,6 +74,70 @@ function durationText(seconds) {
     return Math.floor(seconds / 60) + ':' + pad2(seconds % 60);
 }
 
+function speedText(seconds, km) {
+    return round1(km / (seconds / 3600)) + ' km/h';
+}
+
+function allCardioTypes() {
+    return CARDIO_TYPES.concat(db.cardioTypes);
+}
+
+// "extra" : loại của buổi đang sửa, phòng khi loại đó đã bị xoá
+function renderCardioTypes(extra) {
+    const select = byId('cardio-type');
+    const chosen = extra || select.value;
+    const types  = allCardioTypes();
+
+    if (extra && !types.includes(extra)) {
+        types.push(extra);
+    }
+
+    select.innerHTML = types.map(function (type) {
+        return '<option>' + escapeHtml(type) + '</option>';
+    }).join('');
+
+    if (types.includes(chosen)) {
+        select.value = chosen;
+    }
+
+    let html = '';
+    for (const type of db.cardioTypes) {
+        html += '<div class="line"><span>' + escapeHtml(type) + '</span>'
+             +  '<button class="small danger" data-type="' + escapeHtml(type) + '">Xoá</button></div>';
+    }
+    byId('cardio-type-list').innerHTML = html;
+}
+
+function addCardioType() {
+    const name = byId('cardio-type-name').value.trim();
+
+    if (name === '') {
+        alert('Nhập tên loại cardio.');
+        return;
+    }
+    if (allCardioTypes().includes(name)) {
+        alert('Loại này đã có.');
+        return;
+    }
+
+    db.cardioTypes.push(name);
+    byId('cardio-type-name').value = '';
+    saveDb();
+    renderCardioTypes(name);
+    showToast('Đã thêm ' + name);
+}
+
+function deleteCardioType(name) {
+    if (!confirm('Xoá loại "' + name + '"? Các buổi đã ghi vẫn giữ nguyên.')) {
+        return;
+    }
+    db.cardioTypes = db.cardioTypes.filter(function (type) {
+        return type !== name;
+    });
+    saveDb();
+    renderCardioTypes();
+}
+
 function renderCardioList() {
     const day = readDay(currentDate);
     let html  = '';
@@ -81,7 +145,13 @@ function renderCardioList() {
     for (const item of day.cardio) {
         let detail = durationText(item.seconds);
         if (item.km) {
-            detail += ' · ' + item.km + ' km · ' + paceText(item.seconds, item.km);
+            detail += ' · ' + item.km + ' km';
+            if (PACE_TYPES.includes(item.type)) {
+                detail += ' · ' + paceText(item.seconds, item.km);
+            }
+            else if (SPEED_TYPES.includes(item.type)) {
+                detail += ' · ' + speedText(item.seconds, item.km);
+            }
         }
         if (item.hr) {
             detail += ' · ' + item.hr + ' bpm';
@@ -120,7 +190,7 @@ function editCardio(cardioId) {
     });
 
     editingCardioId                 = cardioId;
-    byId('cardio-type').value       = item.type;
+    renderCardioTypes(item.type);
     byId('cardio-minutes').value    = Math.floor(item.seconds / 60);
     byId('cardio-seconds').value    = item.seconds % 60;
     byId('cardio-km').value         = item.km || '';
@@ -190,6 +260,7 @@ function renderActivity() {
     setInput('steps-input', steps);
     setInput('step-goal', db.settings.stepGoal || '');
     renderStepHistory();
+    renderCardioTypes();
     renderCardioList();
 }
 
@@ -199,6 +270,13 @@ function setupActivity() {
     byId('step-goal-save').addEventListener('click', saveStepGoal);
     byId('cardio-save').addEventListener('click', saveCardio);
     byId('cardio-cancel').addEventListener('click', clearCardioForm);
+    byId('cardio-type-add').addEventListener('click', addCardioType);
+
+    byId('cardio-type-list').addEventListener('click', function (event) {
+        if (event.target.dataset.type !== undefined) {
+            deleteCardioType(event.target.dataset.type);
+        }
+    });
 
     byId('cardio-list').addEventListener('click', function (event) {
         const action = event.target.dataset.action;

@@ -4,7 +4,10 @@
 // Toàn bộ dữ liệu nằm trong 1 biến "db", lưu vào localStorage dạng JSON:
 //   db.settings           : mục tiêu
 //   db.foods              : kho món
-//   db.days['2026-11-30'] : { meals: [], weight, steps, cardio: [], eggReduced }
+//   db.cardioTypes        : loại cardio tự thêm
+//   db.exercises          : danh sách bài tập
+//   db.workouts           : các buổi tập mẫu tự tạo
+//   db.days['2026-11-30'] : { meals: [], weight, steps, cardio: [], sessions: [], eggReduced }
 // =====================================================================
 
 const STORAGE_KEY = 'macroTracker_v1';
@@ -16,12 +19,50 @@ let currentDate = todayString();
 // ---------- Lưu / đọc ----------
 
 function newDb() {
-    return {
-        version:  1,
-        settings: Object.assign({}, DEFAULT_SETTINGS),
-        foods:    JSON.parse(JSON.stringify(DEFAULT_FOODS)),
-        days:     {}
+    const data = {
+        version:     1,
+        settings:    Object.assign({}, DEFAULT_SETTINGS),
+        foods:       [],
+        seededFoods: [],
+        days:        {}
     };
+    upgradeDb(data);
+    return data;
+}
+
+// Chép những mục mới trong "defaults" vào "list".
+// "seeded" ghi lại id đã từng chép, để món bạn đã xoá không tự quay lại.
+function addNewDefaults(list, seeded, defaults) {
+    for (const item of defaults) {
+        if (!seeded.includes(item.id)) {
+            list.push(Object.assign({}, item));
+            seeded.push(item.id);
+        }
+    }
+}
+
+// Bổ sung phần còn thiếu vào dữ liệu, KHÔNG ghi đè thứ đã có
+function upgradeDb(data) {
+    if (!data.seededFoods) {
+        data.seededFoods = V1_FOOD_IDS.slice();
+    }
+
+    for (const food of data.foods) {
+        if (!food.group) {
+            const original = DEFAULT_FOODS.find(function (item) {
+                return item.id === food.id;
+            });
+            food.group = original ? original.group : 'khac';
+        }
+    }
+
+    data.cardioTypes     = data.cardioTypes     || [];
+    data.exercises       = data.exercises       || [];
+    data.seededExercises = data.seededExercises || [];
+    data.workouts        = data.workouts        || [];
+
+    addNewDefaults(data.foods,     data.seededFoods,     DEFAULT_FOODS);
+    addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
 }
 
 function isValidDb(data) {
@@ -53,6 +94,7 @@ function loadDb() {
         if (!isValidDb(data)) {
             throw new Error('Sai định dạng');
         }
+        upgradeDb(data);
         db = data;
     }
     catch (error) {
@@ -107,13 +149,13 @@ function shortDate(text) {
 
 // Lấy dữ liệu 1 ngày để ĐỌC (không tạo ngày mới)
 function readDay(dateText) {
-    return db.days[dateText] || { meals: [], cardio: [] };
+    return db.days[dateText] || { meals: [], cardio: [], sessions: [] };
 }
 
 // Lấy dữ liệu 1 ngày để GHI (chưa có thì tạo)
 function editDay(dateText) {
     if (!db.days[dateText]) {
-        db.days[dateText] = { meals: [], cardio: [] };
+        db.days[dateText] = { meals: [], cardio: [], sessions: [] };
     }
     return db.days[dateText];
 }
@@ -190,6 +232,27 @@ function makeEntry(food, amount, meal) {
         amount:       amount,
         meal:         meal
     };
+}
+
+
+// ---------- Tìm kiếm ----------
+
+// Bỏ dấu và chữ hoa: 'Ức gà' -> 'uc ga'
+function plainText(text) {
+    return String(text)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
+}
+
+// Mọi từ gõ vào đều phải có trong tên
+function matchSearch(name, query) {
+    const plainName = plainText(name);
+    return plainText(query).split(/\s+/).every(function (word) {
+        return plainName.includes(word);
+    });
 }
 
 

@@ -1,4 +1,4 @@
-# Macro - app theo dõi ăn uống, steps, cardio, cân nặng
+# Macro - app theo dõi ăn uống, steps, cardio, tập tạ, cân nặng
 
 ## Đưa lên GitHub Pages
 
@@ -14,27 +14,41 @@
 2. Bấm **Chia sẻ** > **Thêm vào Màn hình chính**.
 3. Từ đó chỉ mở app bằng icon ở Màn hình chính. Dữ liệu của app này và của tab Safari là riêng nhau.
 
-## Sửa app
+## Sửa app, cập nhật bản mới
 
-Sửa file trên máy rồi upload đè lên repo. Giữ nguyên link thì dữ liệu trên iPhone không mất.
-Sau khi upload, đợi vài phút, tắt hẳn app rồi mở lại.
+1. Trên iPhone: **Hôm nay > Sao lưu > Xuất file** để giữ 1 bản dữ liệu.
+2. Upload đè các file lên repo (**Add file > Upload files**), bấm **Commit changes**.
+3. Đợi vài phút, tắt hẳn app rồi mở lại (cần có mạng).
+
+Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon app ở Màn hình chính.
 
 | File | Nội dung |
 |---|---|
-| `data.js` | Kho món ban đầu, thực đơn hằng ngày, tỉ lệ đổi món |
+| `data.js` | Kho món có sẵn, thực đơn hằng ngày, tỉ lệ đổi món |
+| `data-train.js` | Loại cardio, danh sách bài tập có sẵn |
 | `store.js` | Lưu dữ liệu, tính macro, hàm dùng chung |
 | `tab-today.js` | Tab Hôm nay, mục tiêu, sao lưu |
 | `tab-food.js` | Tab Ăn |
 | `tab-activity.js` | Tab Vận động |
 | `tab-weight.js` | Tab Cân nặng |
+| `tab-train.js` | Tab Tập |
 | `app.js` | Khởi động, chuyển tab, chuyển ngày |
 | `index.html`, `style.css` | Giao diện |
 | `sw.js`, `manifest.webmanifest`, icon | Cài app và chạy offline |
 
-Lưu ý: kho món trong `data.js` chỉ nạp ở lần mở đầu tiên. Về sau thêm, sửa món ngay trong app.
-`DAILY_MENU` và `SWAP_GROUPS` thì sửa trong file là có tác dụng.
+Lưu ý: món hay bài tập **mới** thêm vào file (id chưa từng có) sẽ tự xuất hiện trong app.
+Món, bài tập đã có trong app thì sửa ngay trong app, sửa trong file không đổi.
+`DAILY_MENU`, `SWAP_GROUPS` và `CARDIO_TYPES` thì sửa trong file là có tác dụng.
 
 ## Số liệu dinh dưỡng
 
-Là giá trị tham khảo trên 100 g cân sống (phần lớn theo mức của USDA), riêng cá basa và sữa chua là ước lượng.
-Nên đối chiếu nhãn sản phẩm và sửa trong tab Ăn > Kho món.
+Nguyên liệu: giá trị tham khảo trên 100 g cân sống / phần ăn được, lấy gần theo các bảng thành phần thực phẩm
+phổ biến (USDA, bảng Việt Nam), chưa đối chiếu từng món.
+
+Món Việt (tô / suất): **chỉ là ước tính**. Mỗi quán nấu một kiểu, calo có thể lệch nhiều; phần chia
+protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món cho hợp quán bạn hay ăn.
+
+## Ghi buổi tập
+
+- Số kg và rep điền sẵn từ lần trước được tính là **đã tập**. Làm khác thì sửa lại, set không làm thì xoá.
+- 1RM ước tính theo công thức Epley: `kg x (1 + rep / 30)`; càng nhiều rep càng kém chính xác.

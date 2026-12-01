@@ -58,6 +58,7 @@
 
         <div class="card">
             <h2>Thêm món</h2>
+            <label>Tìm món <input id="add-search" type="search" placeholder="gõ có dấu hoặc không dấu"></label>
             <label>Món <select id="add-food"></select></label>
             <div class="grid-2">
                 <label>Số lượng (<span id="add-unit">g</span>) <input id="add-amount" inputmode="decimal"></label>
@@ -96,15 +97,20 @@
             <summary>Kho món</summary>
             <div id="food-form">
                 <label>Tên món <input id="food-name"></label>
+                <label>Nhóm <select id="food-group"></select></label>
                 <label>Đơn vị
                     <select id="food-unit">
                         <option value="g">g</option>
                         <option value="quả">quả</option>
                         <option value="hộp">hộp</option>
+                        <option value="tô">tô</option>
+                        <option value="suất">suất</option>
+                        <option value="ổ">ổ</option>
+                        <option value="cái">cái</option>
                     </select>
                 </label>
                 <label id="food-grams-row">1 đơn vị nặng (g) <input id="food-grams" inputmode="decimal"></label>
-                <p class="muted">Macro trên 100 g:</p>
+                <p class="muted" id="food-basis">Macro trên 100 g:</p>
                 <div class="grid-3">
                     <label>Protein <input id="food-p" inputmode="decimal"></label>
                     <label>Fat     <input id="food-f" inputmode="decimal"></label>
@@ -113,6 +119,7 @@
                 <button class="primary" id="food-save">Thêm vào kho</button>
                 <button id="food-cancel" hidden>Huỷ</button>
             </div>
+            <label>Tìm trong kho <input id="lib-search" type="search"></label>
             <div id="food-list"></div>
         </details>
     </section>
@@ -134,15 +141,7 @@
             <h2>Cardio</h2>
             <div id="cardio-list"></div>
             <div id="cardio-form">
-                <label>Loại
-                    <select id="cardio-type">
-                        <option>Chạy bộ</option>
-                        <option>Đi bộ</option>
-                        <option>Đạp xe</option>
-                        <option>Bơi</option>
-                        <option>Khác</option>
-                    </select>
-                </label>
+                <label>Loại <select id="cardio-type"></select></label>
                 <div class="grid-2">
                     <label>Phút <input id="cardio-minutes" inputmode="numeric"></label>
                     <label>Giây <input id="cardio-seconds" inputmode="numeric"></label>
@@ -154,10 +153,61 @@
             </div>
         </div>
 
+        <details class="card">
+            <summary>Loại cardio tự thêm</summary>
+            <label>Tên loại mới <input id="cardio-type-name"></label>
+            <button class="primary" id="cardio-type-add">Thêm loại</button>
+            <div id="cardio-type-list"></div>
+        </details>
+
         <div class="card">
             <h2>Steps 7 ngày</h2>
             <div id="steps-history"></div>
         </div>
+    </section>
+
+    <!-- ==================== TAB TẬP ==================== -->
+    <section class="tab" id="tab-train">
+        <div class="card">
+            <h2>Bắt đầu buổi tập</h2>
+            <label>Chọn buổi <select id="session-template"></select></label>
+            <button class="primary" id="session-start">Bắt đầu</button>
+        </div>
+
+        <div id="session-list"></div>
+
+        <details class="card">
+            <summary>Buổi tập của tôi (tạo, sửa)</summary>
+            <div id="template-list"></div>
+
+            <h3 id="template-title">Tạo buổi mới</h3>
+            <label>Tên buổi <input id="template-name" placeholder="ví dụ: Full body A"></label>
+            <div id="template-items"></div>
+            <label>Tìm bài <input id="template-search" type="search"></label>
+            <label>Bài tập <select id="template-exercise"></select></label>
+            <button id="template-add-item">+ Thêm bài vào buổi</button>
+            <button class="primary" id="template-save">Lưu buổi tập</button>
+            <button id="template-cancel" hidden>Huỷ</button>
+        </details>
+
+        <details class="card">
+            <summary>Tiến bộ từng bài</summary>
+            <label>Bài tập <select id="progress-exercise"></select></label>
+            <div id="progress-view"></div>
+        </details>
+
+        <details class="card">
+            <summary>Danh sách bài tập</summary>
+            <div id="exercise-form">
+                <label>Tên bài <input id="exercise-name"></label>
+                <label>Nhóm cơ   <select id="exercise-group"></select></label>
+                <label>Cách ghi  <select id="exercise-kind"></select></label>
+                <button class="primary" id="exercise-save">Thêm bài</button>
+                <button id="exercise-cancel" hidden>Huỷ</button>
+            </div>
+            <label>Tìm trong danh sách <input id="exercise-search" type="search"></label>
+            <div id="exercise-list"></div>
+        </details>
     </section>
 
     <!-- ==================== TAB CÂN NẶNG ==================== -->
@@ -196,15 +246,18 @@
     <button data-tab="today">Hôm nay</button>
     <button data-tab="food">Ăn</button>
     <button data-tab="activity">Vận động</button>
+    <button data-tab="train">Tập</button>
     <button data-tab="weight">Cân nặng</button>
 </nav>
 
 <script src="data.js"></script>
+<script src="data-train.js"></script>
 <script src="store.js"></script>
 <script src="tab-today.js"></script>
 <script src="tab-food.js"></script>
 <script src="tab-activity.js"></script>
 <script src="tab-weight.js"></script>
+<script src="tab-train.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

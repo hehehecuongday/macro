@@ -74,10 +74,24 @@ function renderToday() {
         }
     }
 
+    // Tập tạ
+    let trainText = 'chưa có';
+    const sessions = day.sessions || [];
+    if (sessions.length > 0) {
+        trainText = sessions.map(function (session) {
+            let sets = 0;
+            for (const exercise of session.exercises) {
+                sets += exercise.sets.length;
+            }
+            return escapeHtml(session.name) + ' (' + session.exercises.length + ' bài, ' + sets + ' set)';
+        }).join('<br>');
+    }
+
     byId('today-other').innerHTML =
           '<div class="line"><span>Cân nặng</span><b>' + weightText + '</b></div>'
         + '<div class="line"><span>Steps</span><b>'    + stepText   + '</b></div>'
-        + '<div class="line"><span>Cardio</span><b>'   + cardioText + '</b></div>';
+        + '<div class="line"><span>Cardio</span><b>'   + cardioText + '</b></div>'
+        + '<div class="line"><span>Tập tạ</span><b>'   + trainText  + '</b></div>';
 
     // Mục tiêu
     setInput('target-p', settings.targetP);
@@ -153,6 +167,7 @@ function importBackup(file) {
         }
 
         if (confirm('Thay TOÀN BỘ dữ liệu hiện tại bằng dữ liệu trong file?')) {
+            upgradeDb(data);
             db = data;
             saveDb();
             renderAll();

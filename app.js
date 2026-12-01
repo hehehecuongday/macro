@@ -18,6 +18,7 @@ function renderAll() {
     renderFood();
     renderActivity();
     renderWeight();
+    renderTrain();
 }
 
 function setDate(dateText) {
@@ -84,6 +85,7 @@ function start() {
     setupFood();
     setupActivity();
     setupWeight();
+    setupTrain();
     byId('copy-date').value = addDays(currentDate, -1);
     renderAll();
     showTab('today');
