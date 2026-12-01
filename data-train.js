@@ -48,6 +48,24 @@ const EXERCISE_KINDS = {
     time:   'Tính giây'
 };
 
+// Buổi tập tạo sẵn (chỉ tạo 1 lần). Mỗi bài 1 set. [tên bài, nhóm cơ, kg ban đầu]
+const STARTER_WORKOUT = {
+    name: 'Anterior',
+    rows: [
+        ['Toosa Pullover',    'lung', 35  ],
+        ['Uni Flat Press',    'nguc', 75  ],
+        ['Uni Incline Press', 'nguc', 50  ],
+        ['TNF Incline Press', 'nguc', 40  ],
+        ['Elbow Pec Deck',    'nguc', 52.5],
+        ['Uni Lateral',       'vai',  25  ],
+        ['Uni Triceps PD',    'tay',  55  ],
+        ['Banded JM Press',   'tay',  50  ],
+        ['Leg Extension',     'chan', 250 ],
+        ['Hip Adduction',     'chan', 80  ],
+        ['Pendulum Squat',    'chan', 105 ]
+    ]
+};
+
 // [id, nhóm, kiểu, tên]
 const DEFAULT_EXERCISES = [
     ['bench',        'nguc', 'weight', 'Bench press'],

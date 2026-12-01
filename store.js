@@ -63,6 +63,36 @@ function upgradeDb(data) {
 
     addNewDefaults(data.foods,     data.seededFoods,     DEFAULT_FOODS);
     addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
+    addStarterWorkout(data);
+}
+
+// Tạo buổi tập có sẵn, đúng 1 lần (xoá đi thì không tự quay lại)
+function addStarterWorkout(data) {
+    if (data.seededStarter) {
+        return;
+    }
+    data.seededStarter = true;
+
+    const exists = data.workouts.some(function (workout) {
+        return plainText(workout.name) === plainText(STARTER_WORKOUT.name);
+    });
+    if (exists) {
+        return;
+    }
+
+    const items = [];
+    for (const [name, group, kg] of STARTER_WORKOUT.rows) {
+        let exercise = data.exercises.find(function (one) {
+            return plainText(one.name) === plainText(name);
+        });
+        if (!exercise) {
+            exercise = { id: newId(), group: group, kind: 'weight', name: name };
+            data.exercises.push(exercise);
+        }
+        items.push({ exId: exercise.id, sets: 1, kg: kg, repMin: null, repMax: null });
+    }
+
+    data.workouts.push({ id: newId(), name: STARTER_WORKOUT.name, items: items });
 }
 
 function isValidDb(data) {

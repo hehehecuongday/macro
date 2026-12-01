@@ -1,15 +1,22 @@
 // =====================================================================
 // tab-train.js : tab "Tập"
 //
-// Bài tập   : { id, name, group, kind }                   (db.exercises)
-// Buổi mẫu  : { id, name, items: [{ exId, sets, repMin, repMax }] }  (db.workouts)
+// Bài tập   : { id, name, group, kind }                      (db.exercises)
+// Buổi mẫu  : { id, name, items: [{ exId, sets, kg, repMin, repMax }] }  (db.workouts)
+//             kg chỉ dùng khi bài đó chưa tập lần nào
 // Buổi đã tập (nằm trong ngày):
 //   { id, name, exercises: [{ id, exId, name, kind, repMin, repMax,
 //                             sets: [{ kg, reps, rir, sec }] }] }
+//
+// Sửa buổi đã tập (thêm, đổi, xoá, kéo thả) KHÔNG làm đổi buổi mẫu.
 // =====================================================================
 
+const HISTORY_COUNT = 3;    // số buổi gần nhất hiện dưới mỗi bài
+const SUGGEST_COUNT = 8;    // số bài gợi ý tối đa khi gõ tên
+
 let templateDraft     = { id: null, name: '', items: [] };   // buổi mẫu đang soạn
-let editingExerciseId = null;                                // bài đang sửa
+let editingExerciseId = null;                                // bài đang sửa trong danh sách
+let openItemId        = null;                                // bài đang mở ô tuỳ chọn
 
 
 // ---------- Hàm dùng chung ----------
@@ -20,28 +27,10 @@ function findExercise(exId) {
     });
 }
 
-// Danh sách <option> các bài khớp ô tìm kiếm, gom theo nhóm cơ
-function exerciseOptions(query) {
-    let html = '';
-
-    for (const key in EXERCISE_GROUPS) {
-        const list = db.exercises.filter(function (exercise) {
-            return exercise.group === key && matchSearch(exercise.name, query);
-        });
-
-        if (list.length > 0) {
-            html += '<optgroup label="' + EXERCISE_GROUPS[key] + '">';
-            for (const exercise of list) {
-                html += '<option value="' + exercise.id + '">' + escapeHtml(exercise.name) + '</option>';
-            }
-            html += '</optgroup>';
-        }
-    }
-
-    if (html === '') {
-        html = '<option value="">Không tìm thấy bài nào</option>';
-    }
-    return html;
+// Tên hiển thị: ưu tiên tên trong danh sách bài (đổi tên ở đó thì đổi mọi nơi)
+function itemName(item) {
+    const exercise = findExercise(item.exId);
+    return exercise ? exercise.name : item.name;
 }
 
 // Set đã ghi đủ số liệu chưa
@@ -98,8 +87,8 @@ function exerciseHistory(exId, kind) {
     return history;
 }
 
-// Lần tập gần nhất TRƯỚC buổi "sessionId" của ngày đang xem
-function previousResult(exId, kind, sessionId) {
+// Các lần tập TRƯỚC buổi "sessionId" của ngày đang xem, từ cũ đến mới
+function pastHistory(exId, kind, sessionId) {
     const sessions = readDay(currentDate).sessions || [];
     const position = sessions.findIndex(function (session) {
         return session.id === sessionId;
@@ -108,12 +97,10 @@ function previousResult(exId, kind, sessionId) {
         return session.id;
     });
 
-    const history = exerciseHistory(exId, kind).filter(function (item) {
+    return exerciseHistory(exId, kind).filter(function (item) {
         return item.date < currentDate
             || (item.date === currentDate && earlierToday.includes(item.sessionId));
     });
-
-    return history.length > 0 ? history[history.length - 1] : null;
 }
 
 function emptySet(kind) {
@@ -125,8 +112,24 @@ function emptySet(kind) {
     };
 }
 
-// Thêm 1 bài vào buổi tập, điền sẵn số liệu lần trước
-function addExerciseToSession(session, exId, setCount, repMin, repMax) {
+// Điền sẵn kg: lấy lần tập trước, chưa tập bao giờ thì lấy startKg (nếu có).
+// Reps, RIR, giây để trống.
+function prefillKg(sessionId, item, startKg) {
+    const history  = pastHistory(item.exId, item.kind, sessionId);
+    const previous = history[history.length - 1];
+
+    for (let i = 0; i < item.sets.length; i++) {
+        if (previous) {
+            // Lần này nhiều set hơn lần trước thì lấy set cuối
+            item.sets[i].kg = previous.sets[Math.min(i, previous.sets.length - 1)].kg;
+        }
+        else if (startKg !== null && startKg !== undefined) {
+            item.sets[i].kg = startKg;
+        }
+    }
+}
+
+function addExerciseToSession(session, exId, setCount, repMin, repMax, startKg) {
     const exercise = findExercise(exId);
     const item     = {
         id:     newId(),
@@ -137,21 +140,118 @@ function addExerciseToSession(session, exId, setCount, repMin, repMax) {
         repMax: repMax,
         sets:   []
     };
-    const previous = previousResult(exId, exercise.kind, session.id);
 
     for (let i = 0; i < setCount; i++) {
-        const set = emptySet(exercise.kind);
-        if (previous) {
-            // Lần này nhiều set hơn lần trước thì lấy set cuối
-            const source = previous.sets[Math.min(i, previous.sets.length - 1)];
-            set.kg       = source.kg;
-            set.reps     = source.reps;
-            set.sec      = source.sec;
-        }
-        item.sets.push(set);
+        item.sets.push(emptySet(exercise.kind));
     }
+    prefillKg(session.id, item, startKg);
 
     session.exercises.push(item);
+}
+
+// Đổi 1 bài trong buổi đã tập sang bài khác
+function replaceExercise(sessionId, itemId, exId) {
+    const item     = findSessionExercise(sessionId, itemId);
+    const exercise = findExercise(exId);
+    const sameKind = item.kind === exercise.kind;
+    const typed    = item.sets.some(function (set) {
+        return set.reps > 0 || set.sec > 0;
+    });
+
+    item.exId = exId;
+    item.name = exercise.name;
+    item.kind = exercise.kind;
+
+    if (!sameKind) {
+        item.sets = item.sets.map(function () {
+            return emptySet(exercise.kind);
+        });
+    }
+    if (!sameKind || !typed) {
+        prefillKg(sessionId, item, null);     // đã gõ reps thì giữ nguyên số đã gõ
+    }
+}
+
+
+// ---------- Ô gõ tên để chọn hoặc tạo bài ----------
+//
+// <div class="picker" data-target="add | replace | template">
+//     <input class="pick-input">
+//     <div class="suggest"></div>
+// </div>
+
+function suggestionsHtml(query) {
+    if (query.trim() === '') {
+        return '';
+    }
+
+    const plain   = plainText(query);
+    const matches = db.exercises.filter(function (exercise) {
+        return matchSearch(exercise.name, query);
+    });
+
+    // Tên bắt đầu bằng chữ đã gõ thì xếp lên đầu
+    matches.sort(function (a, b) {
+        return Number(plainText(b.name).startsWith(plain)) - Number(plainText(a.name).startsWith(plain));
+    });
+
+    let html = '';
+    for (const exercise of matches.slice(0, SUGGEST_COUNT)) {
+        html += '<button class="small" data-pick="' + exercise.id + '">' + escapeHtml(exercise.name) + '</button>';
+    }
+
+    const exact = db.exercises.some(function (exercise) {
+        return plainText(exercise.name) === plain;
+    });
+    if (!exact) {
+        html += '<button class="small create" data-pick="">+ Tạo bài mới: ' + escapeHtml(query.trim()) + '</button>';
+    }
+
+    return html;
+}
+
+function pickerHtml(label, attributes) {
+    return '<div class="picker" ' + attributes + '>'
+         +     '<label>' + label
+         +         '<input type="search" class="pick-input" placeholder="gõ tên bài">'
+         +     '</label>'
+         +     '<div class="suggest"></div>'
+         + '</div>';
+}
+
+function createExercise(name) {
+    const exercise = { id: newId(), name: name, group: 'khac', kind: 'weight' };
+    db.exercises.push(exercise);
+    showToast('Đã tạo bài mới');
+    return exercise.id;
+}
+
+// Bấm vào 1 gợi ý
+function handlePick(button) {
+    const picker = button.closest('.picker');
+    const input  = picker.querySelector('.pick-input');
+    const target = picker.dataset.target;
+    let exId     = button.dataset.pick;
+
+    if (exId === '') {
+        exId = createExercise(input.value.trim());
+    }
+
+    if (target === 'template') {
+        templateDraft.items.push({ exId: exId, sets: 1, kg: null, repMin: null, repMax: null });
+        input.value                                  = '';
+        picker.querySelector('.suggest').innerHTML   = '';
+    }
+    else if (target === 'add') {
+        addExerciseToSession(findSession(picker.dataset.session), exId, 1, null, null, null);
+    }
+    else if (target === 'replace') {
+        replaceExercise(picker.dataset.session, picker.dataset.item, exId);
+        openItemId = null;
+    }
+
+    saveDb();
+    renderAll();
 }
 
 
@@ -178,7 +278,7 @@ function startSession() {
     if (template) {
         for (const item of template.items) {
             if (findExercise(item.exId)) {
-                addExerciseToSession(session, item.exId, item.sets, item.repMin, item.repMax);
+                addExerciseToSession(session, item.exId, item.sets, item.repMin, item.repMax, item.kg);
             }
         }
     }
@@ -211,65 +311,109 @@ function targetText(item) {
     return 'Mục tiêu: ' + range + ' ' + unit;
 }
 
-function setInputHtml(sessionId, item, index, field, label) {
+function setInputHtml(ids, item, index, field, label) {
     let value = item.sets[index][field];
     if (value === null || value === undefined) {
         value = '';
     }
-    return '<input inputmode="decimal" aria-label="' + label + '" placeholder="' + label + '"'
-         + ' data-session="' + sessionId + '" data-item="' + item.id + '"'
+    return '<input inputmode="decimal" aria-label="' + label + '" placeholder="' + label + '" ' + ids
          + ' data-set="' + index + '" data-field="' + field + '" value="' + value + '">';
 }
 
-function sessionExerciseHtml(session, item) {
-    const previous = previousResult(item.exId, item.kind, session.id);
-    let previousText = 'Chưa có lần tập trước';
-    if (previous) {
-        previousText = 'Lần trước (' + shortDate(previous.date) + '): '
-                     + previous.sets.map(function (set) {
-                           return setText(set, item.kind);
-                       }).join(', ');
+// 1 dòng của bảng: [≡] Tên bài | Kg | Reps | RIR
+function setRowHtml(item, index, ids) {
+    let handle = '<span></span>';
+    let css    = 'set-row extra';
+    if (index === 0) {
+        handle = '<span class="drag-handle" aria-label="Giữ để kéo">≡</span>';
+        css    = 'set-row';
     }
 
-    const ids = 'data-session="' + session.id + '" data-item="' + item.id + '"';
-
-    // Tiêu đề cột
-    let weightLabel = 'kg';
-    if (item.kind === 'body') {
-        weightLabel = 'Tạ thêm (kg)';
+    let label = escapeHtml(itemName(item));
+    if (item.sets.length > 1) {
+        label += ' <span class="muted">' + (index + 1) + '</span>';
     }
 
-    let header = '<div class="set-row muted"><span></span><span>' + weightLabel + '</span><span>Rep</span><span>RIR</span><span></span></div>';
-    if (item.kind === 'time') {
-        header = '<div class="set-row time muted"><span></span><span>Giây</span><span></span></div>';
+    let cells = '';
+    if (item.sets.length === 0) {
+        cells = '<span class="muted">chưa có set</span>';
+    }
+    else if (item.kind === 'time') {
+        cells = '<span class="muted center">—</span>'
+              + setInputHtml(ids, item, index, 'sec', 'giây')
+              + '<span></span>';
+    }
+    else {
+        const weightLabel = item.kind === 'body' ? '+kg' : 'kg';
+        cells = setInputHtml(ids, item, index, 'kg',   weightLabel)
+              + setInputHtml(ids, item, index, 'reps', 'reps')
+              + setInputHtml(ids, item, index, 'rir',  'RIR');
     }
 
-    let rows = '';
-    for (let i = 0; i < item.sets.length; i++) {
-        let inputs = setInputHtml(session.id, item, i, 'kg',   'kg')
-                   + setInputHtml(session.id, item, i, 'reps', 'rep')
-                   + setInputHtml(session.id, item, i, 'rir',  'RIR');
-        let css    = 'set-row';
+    return '<div class="' + css + '">'
+         +     handle
+         +     '<button class="name" data-action="open-item" ' + ids + '>' + label + '</button>'
+         +     cells
+         + '</div>';
+}
 
-        if (item.kind === 'time') {
-            inputs = setInputHtml(session.id, item, i, 'sec', 'giây');
-            css    = 'set-row time';
+// Mục tiêu và mấy buổi gần nhất
+function historyHtml(session, item) {
+    const history = pastHistory(item.exId, item.kind, session.id).slice(-HISTORY_COUNT);
+    let html      = '';
+
+    if (targetText(item) !== '') {
+        html += '<div>' + targetText(item) + '</div>';
+    }
+    if (history.length === 0) {
+        html += '<div>Chưa có lần tập trước</div>';
+    }
+    for (const past of history) {
+        html += '<div><b>' + shortDate(past.date) + '</b> '
+             +  past.sets.map(function (set) {
+                    return setText(set, item.kind);
+                }).join(' · ')
+             +  '</div>';
+    }
+
+    return '<div class="history extra">' + html + '</div>';
+}
+
+// Ô tuỳ chọn, mở ra khi bấm vào tên bài
+function itemPanelHtml(item, ids) {
+    let html = '<button class="small" data-action="add-set" ' + ids + '>+ Thêm set</button>';
+
+    if (item.sets.length > 1) {
+        for (let i = 0; i < item.sets.length; i++) {
+            html += '<button class="small danger" data-action="delete-set" data-set="' + i + '" ' + ids + '>'
+                 +  'Xoá set ' + (i + 1) + '</button>';
         }
-
-        rows += '<div class="' + css + '"><b>' + (i + 1) + '</b>' + inputs
-             +  '<button class="small danger" data-action="delete-set" data-set="' + i + '" ' + ids + '>×</button></div>';
     }
 
-    return '<div class="exercise">'
-         +     '<div class="item-top">'
-         +         '<b>' + escapeHtml(item.name) + '</b>'
-         +         '<button class="small danger" data-action="delete-item" ' + ids + '>Xoá bài</button>'
-         +     '</div>'
-         +     '<div class="muted">' + targetText(item) + '</div>'
-         +     '<div class="muted">' + previousText + '</div>'
-         +     header
+    html += '<button class="small" data-action="progress" '           + ids + '>Biểu đồ</button>'
+         +  '<button class="small danger" data-action="delete-item" ' + ids + '>Xoá bài</button>'
+         +  pickerHtml('Đổi tên / đổi bài (chỉ buổi này)', 'data-target="replace" ' + ids);
+
+    return '<div class="panel extra">' + html + '</div>';
+}
+
+function sessionExerciseHtml(session, item) {
+    const ids = 'data-session="' + session.id + '" data-item="' + item.id + '"';
+    let rows  = '';
+
+    for (let i = 0; i < Math.max(1, item.sets.length); i++) {
+        rows += setRowHtml(item, i, ids);
+    }
+
+    let panel = '';
+    if (openItemId === item.id) {
+        panel = itemPanelHtml(item, ids);
+    }
+
+    return '<div class="drag-block exercise" data-key="' + item.id + '">'
          +     rows
-         +     '<button class="small" data-action="add-set" ' + ids + '>+ Thêm set</button>'
+         +     panel
+         +     historyHtml(session, item)
          + '</div>';
 }
 
@@ -282,18 +426,18 @@ function renderSessions() {
              +      '<div class="item-top">'
              +          '<h2>' + escapeHtml(session.name) + '</h2>'
              +          '<button class="small danger" data-action="delete-session" data-session="' + session.id + '">Xoá buổi</button>'
-             +      '</div>';
+             +      '</div>'
+             +      '<p class="muted">Bấm tên bài để sửa. Giữ ≡ rồi kéo để đổi thứ tự.</p>'
+             +      '<div class="set-row head muted"><span></span><span>Bài tập</span><span>Kg</span><span>Reps</span><span>RIR</span></div>'
+             +      '<div class="drag-list" data-type="session" data-session="' + session.id + '">';
 
         for (const item of session.exercises) {
             html += sessionExerciseHtml(session, item);
         }
 
-        html +=     '<div class="exercise">'
-             +          '<label>Thêm bài vào buổi này'
-             +              '<input type="search" class="session-search" placeholder="tìm bài">'
-             +          '</label>'
-             +          '<label><select class="session-select">' + exerciseOptions('') + '</select></label>'
-             +          '<button data-action="add-item" data-session="' + session.id + '">+ Thêm bài</button>'
+        html +=     '</div>'
+             +      '<div class="exercise">'
+             +          pickerHtml('Thêm bài vào buổi này', 'data-target="add" data-session="' + session.id + '"')
              +      '</div>'
              +  '</div>';
     }
@@ -304,8 +448,15 @@ function renderSessions() {
 function handleSessionClick(button) {
     const action    = button.dataset.action;
     const sessionId = button.dataset.session;
+    const itemId    = button.dataset.item;
 
-    if (!action) {
+    if (action === 'open-item') {
+        openItemId = (openItemId === itemId) ? null : itemId;
+        renderSessions();
+        return;
+    }
+    if (action === 'progress') {
+        openProgress(findSessionExercise(sessionId, itemId).exId);
         return;
     }
 
@@ -319,44 +470,33 @@ function handleSessionClick(button) {
             return session.id !== sessionId;
         });
     }
-    else if (action === 'add-item') {
-        const exId = button.parentElement.querySelector('.session-select').value;
-        if (!exId) {
-            alert('Chưa chọn bài.');
-            return;
-        }
-        addExerciseToSession(findSession(sessionId), exId, 1, null, null);
-    }
     else if (action === 'delete-item') {
         if (!confirm('Xoá bài này khỏi buổi tập?')) {
             return;
         }
         const session     = findSession(sessionId);
         session.exercises = session.exercises.filter(function (item) {
-            return item.id !== button.dataset.item;
+            return item.id !== itemId;
         });
     }
     else if (action === 'add-set') {
-        const item = findSessionExercise(sessionId, button.dataset.item);
+        const item = findSessionExercise(sessionId, itemId);
         const last = item.sets[item.sets.length - 1];
         const set  = emptySet(item.kind);
         if (last) {
-            set.kg   = last.kg;
-            set.reps = last.reps;
-            set.sec  = last.sec;
+            set.kg = last.kg;
         }
         item.sets.push(set);
     }
     else if (action === 'delete-set') {
-        const item = findSessionExercise(sessionId, button.dataset.item);
-        item.sets.splice(Number(button.dataset.set), 1);
+        findSessionExercise(sessionId, itemId).sets.splice(Number(button.dataset.set), 1);
     }
 
     saveDb();
     renderAll();
 }
 
-// Lưu ngay khi đang gõ. Không vẽ lại danh sách để bàn phím không bị đóng.
+// Lưu ngay khi đang gõ. Không vẽ lại bảng để bàn phím không bị đóng.
 function handleSetInput(input) {
     const data = input.dataset;
     const item = findSessionExercise(data.session, data.item);
@@ -364,6 +504,7 @@ function handleSetInput(input) {
     item.sets[Number(data.set)][data.field] = parseNumber(input.value);
 
     saveDb();
+    renderToday();
     renderProgress();
 }
 
@@ -412,11 +553,11 @@ function renderTemplateList() {
 
 function templateInputHtml(index, field, label) {
     let value = templateDraft.items[index][field];
-    if (value === null) {
+    if (value === null || value === undefined) {
         value = '';
     }
     return '<label>' + label
-         + '<input inputmode="numeric" data-index="' + index + '" data-field="' + field + '" value="' + value + '">'
+         + '<input inputmode="decimal" data-index="' + index + '" data-field="' + field + '" value="' + value + '">'
          + '</label>';
 }
 
@@ -430,13 +571,15 @@ function renderTemplateItems() {
         }
         const unit = exercise.kind === 'time' ? 'Giây' : 'Rep';
 
-        html += '<div class="exercise">'
+        html += '<div class="drag-block exercise" data-key="' + i + '">'
              +      '<div class="item-top">'
-             +          '<b>' + escapeHtml(exercise.name) + '</b>'
+             +          '<span class="drag-handle" aria-label="Giữ để kéo">≡</span>'
+             +          '<b class="grow">' + escapeHtml(exercise.name) + '</b>'
              +          '<button class="small danger" data-action="remove-item" data-index="' + i + '">Bỏ</button>'
              +      '</div>'
-             +      '<div class="template-row">'
+             +      '<div class="template-row extra">'
              +          templateInputHtml(i, 'sets',   'Số set')
+             +          templateInputHtml(i, 'kg',     'Kg')
              +          templateInputHtml(i, 'repMin', unit + ' từ')
              +          templateInputHtml(i, 'repMax', unit + ' đến')
              +      '</div>'
@@ -459,16 +602,6 @@ function showTemplateDraft() {
 function clearTemplateDraft() {
     templateDraft = { id: null, name: '', items: [] };
     showTemplateDraft();
-}
-
-function addTemplateItem() {
-    const exId = byId('template-exercise').value;
-    if (!exId) {
-        alert('Chưa chọn bài.');
-        return;
-    }
-    templateDraft.items.push({ exId: exId, sets: 1, repMin: null, repMax: null });
-    renderTemplateItems();
 }
 
 function saveTemplate() {
@@ -676,8 +809,8 @@ function renderProgress() {
         html += chartBlock('Thời gian lâu nhất (giây)',  history, [function (set) { return set.sec;     }]);
     }
 
-    html += '<h3>5 lần gần nhất</h3>';
-    for (const item of history.slice(-5).reverse()) {
+    html += '<h3>Tất cả các lần</h3>';
+    for (const item of history.slice().reverse()) {
         html += '<div class="line"><span>' + shortDate(item.date) + '</span><span>'
              +  item.sets.map(function (set) {
                     return setText(set, exercise.kind);
@@ -686,6 +819,20 @@ function renderProgress() {
     }
 
     byId('progress-view').innerHTML = html;
+}
+
+// Mở phần biểu đồ của 1 bài (nút "Biểu đồ")
+function openProgress(exId) {
+    const exercise = findExercise(exId);
+    if (!exercise || exerciseHistory(exId, exercise.kind).length === 0) {
+        alert('Bài này chưa có số liệu để vẽ biểu đồ.');
+        return;
+    }
+    renderProgress();
+    byId('progress-exercise').value = exId;
+    renderProgress();
+    byId('progress-card').open = true;
+    byId('progress-card').scrollIntoView({ behavior: 'smooth' });
 }
 
 
@@ -788,26 +935,33 @@ function deleteExercise(exId) {
 }
 
 
-// ---------- Vẽ và gắn sự kiện ----------
+// ---------- Kéo thả đổi thứ tự ----------
 
-function renderTemplateExerciseSelect() {
-    const select = byId('template-exercise');
-    const chosen = select.value;
-    select.innerHTML = exerciseOptions(byId('template-search').value);
-
-    for (const option of select.options) {
-        if (option.value === chosen) {
-            select.value = chosen;
-        }
+function dropExercises(list, keys) {
+    if (list.dataset.type === 'template') {
+        templateDraft.items = keys.map(function (key) {
+            return templateDraft.items[Number(key)];
+        });
+        renderTemplateItems();
+    }
+    else {
+        const session     = findSession(list.dataset.session);
+        session.exercises = keys.map(function (key) {
+            return findSessionExercise(session.id, key);
+        });
+        saveDb();
+        renderAll();
     }
 }
+
+
+// ---------- Vẽ và gắn sự kiện ----------
 
 function renderTrain() {
     renderTemplateSelect();
     renderSessions();
     renderTemplateList();
     renderTemplateItems();
-    renderTemplateExerciseSelect();
     renderProgress();
     renderExerciseList();
 }
@@ -827,27 +981,41 @@ function setupTrain() {
 
     byId('session-start').addEventListener('click', startSession);
 
+    // Dùng chung cho cả tab: kéo thả, gõ tên bài, chọn gợi ý
+    byId('tab-train').addEventListener('pointerdown', function (event) {
+        startDrag(event, dropExercises);
+    });
+
+    byId('tab-train').addEventListener('input', function (event) {
+        if (event.target.classList.contains('pick-input')) {
+            const picker = event.target.closest('.picker');
+            picker.querySelector('.suggest').innerHTML = suggestionsHtml(event.target.value);
+        }
+    });
+
+    byId('tab-train').addEventListener('click', function (event) {
+        const button = event.target.closest('button');
+        if (button && button.dataset.pick !== undefined) {
+            handlePick(button);
+        }
+    });
+
     byId('session-list').addEventListener('click', function (event) {
-        handleSessionClick(event.target);
+        const button = event.target.closest('button');
+        if (button && button.dataset.action) {
+            handleSessionClick(button);
+        }
     });
 
     byId('session-list').addEventListener('input', function (event) {
-        const target = event.target;
-
-        if (target.classList.contains('session-search')) {
-            const select     = target.closest('.exercise').querySelector('.session-select');
-            select.innerHTML = exerciseOptions(target.value);
-        }
-        else if (target.dataset.field) {
-            handleSetInput(target);
+        if (event.target.dataset.field) {
+            handleSetInput(event.target);
         }
     });
 
     byId('template-name').addEventListener('input', function (event) {
         templateDraft.name = event.target.value;
     });
-    byId('template-search').addEventListener('input', renderTemplateExerciseSelect);
-    byId('template-add-item').addEventListener('click', addTemplateItem);
     byId('template-save').addEventListener('click', saveTemplate);
     byId('template-cancel').addEventListener('click', clearTemplateDraft);
 

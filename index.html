@@ -182,15 +182,17 @@
 
             <h3 id="template-title">Tạo buổi mới</h3>
             <label>Tên buổi <input id="template-name" placeholder="ví dụ: Full body A"></label>
-            <div id="template-items"></div>
-            <label>Tìm bài <input id="template-search" type="search"></label>
-            <label>Bài tập <select id="template-exercise"></select></label>
-            <button id="template-add-item">+ Thêm bài vào buổi</button>
+            <p class="muted">Giữ ≡ rồi kéo để đổi thứ tự. Kg chỉ dùng khi bài chưa tập lần nào.</p>
+            <div id="template-items" class="drag-list" data-type="template"></div>
+            <div class="picker" data-target="template">
+                <label>Thêm bài <input type="search" class="pick-input" placeholder="gõ tên bài"></label>
+                <div class="suggest"></div>
+            </div>
             <button class="primary" id="template-save">Lưu buổi tập</button>
             <button id="template-cancel" hidden>Huỷ</button>
         </details>
 
-        <details class="card">
+        <details class="card" id="progress-card">
             <summary>Tiến bộ từng bài</summary>
             <label>Bài tập <select id="progress-exercise"></select></label>
             <div id="progress-view"></div>
@@ -257,6 +259,7 @@
 <script src="tab-food.js"></script>
 <script src="tab-activity.js"></script>
 <script src="tab-weight.js"></script>
+<script src="drag.js"></script>
 <script src="tab-train.js"></script>
 <script src="app.js"></script>
 </body>

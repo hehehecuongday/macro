@@ -79,11 +79,17 @@ function renderToday() {
     const sessions = day.sessions || [];
     if (sessions.length > 0) {
         trainText = sessions.map(function (session) {
-            let sets = 0;
+            let done  = 0;
+            let total = 0;
             for (const exercise of session.exercises) {
-                sets += exercise.sets.length;
+                for (const set of exercise.sets) {
+                    total += 1;
+                    if (isFilled(set, exercise.kind)) {
+                        done += 1;
+                    }
+                }
             }
-            return escapeHtml(session.name) + ' (' + session.exercises.length + ' bài, ' + sets + ' set)';
+            return escapeHtml(session.name) + ' (đã ghi ' + done + '/' + total + ' set)';
         }).join('<br>');
     }
 

@@ -32,8 +32,10 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `tab-activity.js` | Tab Vận động |
 | `tab-weight.js` | Tab Cân nặng |
 | `tab-train.js` | Tab Tập |
+| `drag.js` | Kéo thả đổi thứ tự bài tập |
 | `app.js` | Khởi động, chuyển tab, chuyển ngày |
 | `index.html`, `style.css` | Giao diện |
+| `be-vietnam-pro-*.woff2`, `font-license.txt` | Font chữ Be Vietnam Pro và giấy phép (SIL OFL) |
 | `sw.js`, `manifest.webmanifest`, icon | Cài app và chạy offline |
 
 Lưu ý: món hay bài tập **mới** thêm vào file (id chưa từng có) sẽ tự xuất hiện trong app.
@@ -50,5 +52,10 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 
 ## Ghi buổi tập
 
-- Số kg và rep điền sẵn từ lần trước được tính là **đã tập**. Làm khác thì sửa lại, set không làm thì xoá.
+- Bảng ghi: **Bài tập | Kg | Reps | RIR**, mỗi set 1 dòng. Dưới mỗi bài là 3 buổi gần nhất.
+- Kg điền sẵn từ lần trước. **Chưa nhập reps thì set đó chưa được tính là đã tập.**
+- Bấm **tên bài** để thêm / xoá set, xem biểu đồ, đổi tên hoặc đổi bài, xoá bài. **Giữ ≡ rồi kéo** để đổi thứ tự.
+- Sửa trong buổi đang tập không làm đổi buổi mẫu. Sửa buổi mẫu ở mục **Buổi tập của tôi**.
+- Đổi tên ở mục **Danh sách bài tập** thì giữ lịch sử và đổi tên ở mọi nơi.
+- Buổi **Anterior** được tạo sẵn 1 lần (sửa trong `STARTER_WORKOUT`, file `data-train.js`).
 - 1RM ước tính theo công thức Epley: `kg x (1 + rep / 30)`; càng nhiều rep càng kém chính xác.
