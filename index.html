@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Macro">
+    <meta name="theme-color" content="#14663f">
+    <title>Macro</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-180.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <button id="date-prev">‹</button>
+    <input  id="date-input" type="date">
+    <button id="date-next">›</button>
+    <button id="date-today">Hôm nay</button>
+</header>
+
+<main>
+
+    <!-- ==================== TAB HÔM NAY ==================== -->
+    <section class="tab" id="tab-today">
+        <div class="card" id="today-macro"></div>
+        <div class="card" id="today-other"></div>
+
+        <details class="card">
+            <summary>Mục tiêu macro</summary>
+            <div class="grid-3">
+                <label>Protein (g) <input id="target-p" inputmode="decimal"></label>
+                <label>Fat (g)     <input id="target-f" inputmode="decimal"></label>
+                <label>Carb (g)    <input id="target-c" inputmode="decimal"></label>
+            </div>
+            <p class="muted" id="target-kcal"></p>
+            <button class="primary" id="target-save">Lưu mục tiêu</button>
+        </details>
+
+        <details class="card">
+            <summary>Sao lưu dữ liệu</summary>
+            <p class="muted">Dữ liệu chỉ nằm trên máy này. Nên xuất file mỗi tuần.</p>
+            <button class="primary" id="backup-export">Xuất file sao lưu</button>
+            <label>Khôi phục từ file <input id="backup-import" type="file" accept=".json,application/json"></label>
+        </details>
+    </section>
+
+    <!-- ==================== TAB ĂN ==================== -->
+    <section class="tab" id="tab-food">
+        <div class="card">
+            <b id="food-total"></b>
+            <button class="primary" id="menu-add">Thêm thực đơn hằng ngày</button>
+        </div>
+
+        <div class="card" id="meal-list"></div>
+
+        <div class="card">
+            <h2>Thêm món</h2>
+            <label>Món <select id="add-food"></select></label>
+            <div class="grid-2">
+                <label>Số lượng (<span id="add-unit">g</span>) <input id="add-amount" inputmode="decimal"></label>
+                <label>Bữa
+                    <select id="add-meal">
+                        <option value="">Không chia bữa</option>
+                        <option value="sang">Sáng</option>
+                        <option value="trua">Trưa</option>
+                        <option value="toi">Tối</option>
+                        <option value="phu">Phụ</option>
+                    </select>
+                </label>
+            </div>
+            <button class="primary" id="add-button">Thêm</button>
+        </div>
+
+        <details class="card">
+            <summary>Chép từ ngày khác</summary>
+            <div class="grid-2">
+                <label>Ngày <input id="copy-date" type="date"></label>
+                <label>Bữa
+                    <select id="copy-meal">
+                        <option value="all">Cả ngày</option>
+                        <option value="">Không chia bữa</option>
+                        <option value="sang">Sáng</option>
+                        <option value="trua">Trưa</option>
+                        <option value="toi">Tối</option>
+                        <option value="phu">Phụ</option>
+                    </select>
+                </label>
+            </div>
+            <button class="primary" id="copy-button">Chép vào ngày đang xem</button>
+        </details>
+
+        <details class="card">
+            <summary>Kho món</summary>
+            <div id="food-form">
+                <label>Tên món <input id="food-name"></label>
+                <label>Đơn vị
+                    <select id="food-unit">
+                        <option value="g">g</option>
+                        <option value="quả">quả</option>
+                        <option value="hộp">hộp</option>
+                    </select>
+                </label>
+                <label id="food-grams-row">1 đơn vị nặng (g) <input id="food-grams" inputmode="decimal"></label>
+                <p class="muted">Macro trên 100 g:</p>
+                <div class="grid-3">
+                    <label>Protein <input id="food-p" inputmode="decimal"></label>
+                    <label>Fat     <input id="food-f" inputmode="decimal"></label>
+                    <label>Carb    <input id="food-c" inputmode="decimal"></label>
+                </div>
+                <button class="primary" id="food-save">Thêm vào kho</button>
+                <button id="food-cancel" hidden>Huỷ</button>
+            </div>
+            <div id="food-list"></div>
+        </details>
+    </section>
+
+    <!-- ==================== TAB VẬN ĐỘNG ==================== -->
+    <section class="tab" id="tab-activity">
+        <div class="card">
+            <h2>Steps</h2>
+            <label>Số bước trong ngày <input id="steps-input" inputmode="numeric"></label>
+            <button class="primary" id="steps-save">Lưu steps</button>
+            <button id="steps-delete">Xoá</button>
+            <div class="grid-2 align-end">
+                <label>Mục tiêu mỗi ngày <input id="step-goal" inputmode="numeric" placeholder="chưa đặt"></label>
+                <button id="step-goal-save">Lưu mục tiêu</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Cardio</h2>
+            <div id="cardio-list"></div>
+            <div id="cardio-form">
+                <label>Loại
+                    <select id="cardio-type">
+                        <option>Chạy bộ</option>
+                        <option>Đi bộ</option>
+                        <option>Đạp xe</option>
+                        <option>Bơi</option>
+                        <option>Khác</option>
+                    </select>
+                </label>
+                <div class="grid-2">
+                    <label>Phút <input id="cardio-minutes" inputmode="numeric"></label>
+                    <label>Giây <input id="cardio-seconds" inputmode="numeric"></label>
+                    <label>Quãng đường (km) <input id="cardio-km" inputmode="decimal" placeholder="không bắt buộc"></label>
+                    <label>Nhịp tim TB      <input id="cardio-hr" inputmode="numeric" placeholder="không bắt buộc"></label>
+                </div>
+                <button class="primary" id="cardio-save">Thêm buổi cardio</button>
+                <button id="cardio-cancel" hidden>Huỷ</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Steps 7 ngày</h2>
+            <div id="steps-history"></div>
+        </div>
+    </section>
+
+    <!-- ==================== TAB CÂN NẶNG ==================== -->
+    <section class="tab" id="tab-weight">
+        <div class="card">
+            <label>Cân nặng trong ngày (kg) <input id="weight-input" inputmode="decimal"></label>
+            <button class="primary" id="weight-save">Lưu cân nặng</button>
+            <div class="grid-2 align-end">
+                <label>Mục tiêu (kg) <input id="weight-goal" inputmode="decimal" placeholder="chưa đặt"></label>
+                <button id="weight-goal-save">Lưu mục tiêu</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div id="weight-stats"></div>
+            <div class="grid-3" id="range-buttons">
+                <button data-range="30">1 tháng</button>
+                <button data-range="90">3 tháng</button>
+                <button data-range="0">Tất cả</button>
+            </div>
+            <div id="weight-chart"></div>
+            <p class="muted">Chấm: số cân. Đường liền: trung bình 7 ngày. Đường đứt: mục tiêu.</p>
+        </div>
+
+        <details class="card">
+            <summary>Lịch sử cân nặng</summary>
+            <div id="weight-history"></div>
+        </details>
+    </section>
+
+</main>
+
+<div id="toast"></div>
+
+<nav>
+    <button data-tab="today">Hôm nay</button>
+    <button data-tab="food">Ăn</button>
+    <button data-tab="activity">Vận động</button>
+    <button data-tab="weight">Cân nặng</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="tab-today.js"></script>
+<script src="tab-food.js"></script>
+<script src="tab-activity.js"></script>
+<script src="tab-weight.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
