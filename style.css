@@ -503,9 +503,76 @@ nav button {
     }
 }
 
-svg .second {
-    fill:             none;
-    stroke:           var(--muted);
-    stroke-width:     2;
-    stroke-dasharray: 5 4;
+/* Nút "Tập", "Tiếp tục" */
+button.small.go {
+    background:   var(--accent);
+    border-color: var(--accent);
+    color:        #ffffff;
+    font-weight:  600;
+}
+
+button.back {
+    margin: 0 0 10px;
+}
+
+.active-session {
+    display:      flex;
+    align-items:  center;
+    gap:          8px;
+    border-color: var(--accent);
+}
+
+.workout button {
+    min-width: 58px;
+}
+
+.date {
+    min-width: 62px;
+    color:     var(--muted);
+}
+
+.check {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+    width:       100%;
+}
+
+.check input {
+    width:      20px;
+    height:     20px;
+    min-height: 0;
+    margin:     0;
+}
+
+/* Dòng Phải / Trái */
+.set-row.side {
+    font-size: 14px;
+}
+
+.panel-chart {
+    width:     100%;
+    min-width: 0;
+}
+
+/* Biểu đồ cột: dài hơn màn hình thì vuốt ngang */
+.column-chart {
+    overflow-x: auto;
+}
+
+.column-chart svg {
+    display: block;
+}
+
+svg .bar-column {
+    fill: var(--accent);
+}
+
+svg .bar-column.left {
+    opacity: 0.6;
+}
+
+.set-list {
+    text-align: right;
+    font-size:  14px;
 }

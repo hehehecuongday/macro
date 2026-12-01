@@ -64,6 +64,7 @@ function upgradeDb(data) {
     addNewDefaults(data.foods,     data.seededFoods,     DEFAULT_FOODS);
     addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
     addStarterWorkout(data);
+    markUniExercises(data);
 }
 
 // Tạo buổi tập có sẵn, đúng 1 lần (xoá đi thì không tự quay lại)
@@ -93,6 +94,20 @@ function addStarterWorkout(data) {
     }
 
     data.workouts.push({ id: newId(), name: STARTER_WORKOUT.name, items: items });
+}
+
+// Đánh dấu "Tập từng bên" cho các bài có tên bắt đầu bằng "Uni", đúng 1 lần
+function markUniExercises(data) {
+    if (data.seededUni) {
+        return;
+    }
+    data.seededUni = true;
+
+    for (const exercise of data.exercises) {
+        if (plainText(exercise.name).startsWith('uni ') && exercise.kind !== 'time') {
+            exercise.uni = true;
+        }
+    }
 }
 
 function isValidDb(data) {

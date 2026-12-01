@@ -31,7 +31,10 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `tab-food.js` | Tab Ăn |
 | `tab-activity.js` | Tab Vận động |
 | `tab-weight.js` | Tab Cân nặng |
-| `tab-train.js` | Tab Tập |
+| `tab-train.js` | Tab Tập: danh sách buổi, lịch sử, chuyển màn |
+| `train-session.js` | Màn 1 buổi tập: ghi set, Hoàn thành |
+| `train-edit.js` | Soạn buổi tập mẫu, danh sách bài tập |
+| `train-history.js` | Lịch sử từng bài, biểu đồ cột |
 | `drag.js` | Kéo thả đổi thứ tự bài tập |
 | `app.js` | Khởi động, chuyển tab, chuyển ngày |
 | `index.html`, `style.css` | Giao diện |
@@ -52,10 +55,17 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 
 ## Ghi buổi tập
 
+- Tab Tập hiện danh sách buổi. Bấm **Tập** để mở bảng ghi, **Sửa** để sửa buổi mẫu.
 - Bảng ghi: **Bài tập | Kg | Reps | RIR**, mỗi set 1 dòng. Dưới mỗi bài là 3 buổi gần nhất.
 - Kg điền sẵn từ lần trước. **Chưa nhập reps thì set đó chưa được tính là đã tập.**
-- Bấm **tên bài** để thêm / xoá set, xem biểu đồ, đổi tên hoặc đổi bài, xoá bài. **Giữ ≡ rồi kéo** để đổi thứ tự.
-- Sửa trong buổi đang tập không làm đổi buổi mẫu. Sửa buổi mẫu ở mục **Buổi tập của tôi**.
+- Tập xong bấm **Hoàn thành**: app hỏi rồi bỏ các set còn trống, buổi chuyển vào **Lịch sử** (mở ra xem, sửa được).
+- Chưa bấm Hoàn thành thì buổi vẫn được giữ, tab Tập hiện dòng **Đang tập** với nút **Tiếp tục**.
+- Bấm **tên bài** để thêm / xoá set, xem biểu đồ, đánh dấu tập từng bên, đổi tên hoặc đổi bài, xoá bài.
+  **Giữ ≡ rồi kéo** để đổi thứ tự.
+- **Tập từng bên**: mỗi set chung 1 mức kg, ghi reps và RIR riêng cho Phải, Trái. Bài tên bắt đầu bằng "Uni"
+  được đánh dấu sẵn 1 lần. Bài tính giây không có mục này.
+- Sửa trong buổi đang tập không làm đổi buổi mẫu.
+- **Biểu đồ**: mỗi set 1 cột (bài từng bên: 1 cột mỗi bên), cao theo kg, trên cột ghi kg, reps, RIR.
+  Pull-up, dip tính kg đeo thêm; plank tính giây.
 - Đổi tên ở mục **Danh sách bài tập** thì giữ lịch sử và đổi tên ở mọi nơi.
 - Buổi **Anterior** được tạo sẵn 1 lần (sửa trong `STARTER_WORKOUT`, file `data-train.js`).
-- 1RM ước tính theo công thức Epley: `kg x (1 + rep / 30)`; càng nhiều rep càng kém chính xác.

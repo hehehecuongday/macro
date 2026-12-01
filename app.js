@@ -28,10 +28,14 @@ function setDate(dateText) {
     currentDate = dateText;
     swapOpenId  = null;
     clearCardioForm();
+    leaveSession();
     renderAll();
 }
 
 function showTab(name) {
+    if (name !== 'train') {
+        leaveSession();
+    }
     for (const section of document.querySelectorAll('.tab')) {
         section.hidden = (section.id !== 'tab-' + name);
     }
@@ -39,6 +43,7 @@ function showTab(name) {
         button.classList.toggle('active', button.dataset.tab === name);
     }
     window.scrollTo(0, 0);
+    scrollChartsToEnd();
 }
 
 function setupNavigation() {

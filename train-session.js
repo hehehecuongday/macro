@@ -1,0 +1,527 @@
+// =====================================================================
+// train-session.js : màn hình 1 buổi tập (đang tập hoặc mở lại để sửa)
+//
+// Buổi đã tập (nằm trong ngày):
+//   { id, name, workoutId, done,
+//     exercises: [{ id, exId, name, kind, uni, repMin, repMax,
+//                   sets: [{ kg, reps, rir, sec, repsL, rirL }] }] }
+//   done = false : đang tập. done = true hoặc không có : đã hoàn thành.
+//
+// Sửa trong buổi tập (thêm, đổi, xoá, kéo thả) KHÔNG làm đổi buổi mẫu.
+// =====================================================================
+
+let openSessionId = null;    // buổi đang mở
+let openItemId    = null;    // bài đang mở ô tuỳ chọn
+let chartItemId   = null;    // bài đang xem biểu đồ
+
+
+// ---------- Tìm buổi tập ----------
+
+function isDone(session) {
+    return session.done !== false;
+}
+
+// Mọi buổi tập, từ cũ đến mới: [{ date, session }]
+function allSessions() {
+    const result = [];
+    for (const date of Object.keys(db.days).sort()) {
+        for (const session of db.days[date].sessions || []) {
+            result.push({ date: date, session: session });
+        }
+    }
+    return result;
+}
+
+// Tìm theo id: { date, session }. Không có thì trả về undefined.
+function locateSession(sessionId) {
+    return allSessions().find(function (one) {
+        return one.session.id === sessionId;
+    });
+}
+
+function findSession(sessionId) {
+    const found = locateSession(sessionId);
+    return found ? found.session : null;
+}
+
+function findSessionExercise(sessionId, itemId) {
+    return findSession(sessionId).exercises.find(function (item) {
+        return item.id === itemId;
+    });
+}
+
+// Các lần tập TRƯỚC buổi "sessionId", từ cũ đến mới
+function pastHistory(exId, kind, sessionId) {
+    const found    = locateSession(sessionId);
+    const sessions = db.days[found.date].sessions;
+    const earlier  = sessions.slice(0, sessions.indexOf(found.session)).map(function (session) {
+        return session.id;
+    });
+
+    return exerciseHistory(exId, kind).filter(function (item) {
+        return item.date < found.date
+            || (item.date === found.date && earlier.includes(item.sessionId));
+    });
+}
+
+// Đếm set: { filled: đã ghi, total: tất cả }
+function countSets(session) {
+    const count = { filled: 0, total: 0 };
+
+    for (const item of session.exercises) {
+        for (const set of item.sets) {
+            count.total += 1;
+            if (isFilled(set, item.kind, isUni(item))) {
+                count.filled += 1;
+            }
+        }
+    }
+
+    return count;
+}
+
+
+// ---------- Thêm, đổi bài ----------
+
+function emptySet(kind) {
+    return {
+        kg:   kind === 'body' ? 0 : null,
+        reps: null,
+        rir:  null,
+        sec:  null
+    };
+}
+
+// Điền sẵn kg: lấy lần tập trước, chưa tập bao giờ thì lấy startKg (nếu có).
+// Reps, RIR, giây để trống.
+function prefillKg(sessionId, item, startKg) {
+    const history  = pastHistory(item.exId, item.kind, sessionId);
+    const previous = history[history.length - 1];
+
+    for (let i = 0; i < item.sets.length; i++) {
+        if (previous) {
+            // Lần này nhiều set hơn lần trước thì lấy set cuối
+            item.sets[i].kg = previous.sets[Math.min(i, previous.sets.length - 1)].kg;
+        }
+        else if (hasNumber(startKg)) {
+            item.sets[i].kg = startKg;
+        }
+    }
+}
+
+function addExerciseToSession(session, exId, setCount, repMin, repMax, startKg) {
+    const exercise = findExercise(exId);
+    const item     = {
+        id:     newId(),
+        exId:   exId,
+        name:   exercise.name,
+        kind:   exercise.kind,
+        uni:    Boolean(exercise.uni),
+        repMin: repMin,
+        repMax: repMax,
+        sets:   []
+    };
+
+    for (let i = 0; i < setCount; i++) {
+        item.sets.push(emptySet(exercise.kind));
+    }
+    prefillKg(session.id, item, startKg);
+
+    session.exercises.push(item);
+}
+
+// Đổi 1 bài trong buổi tập sang bài khác
+function replaceExercise(sessionId, itemId, exId) {
+    const item     = findSessionExercise(sessionId, itemId);
+    const exercise = findExercise(exId);
+    const sameKind = item.kind === exercise.kind;
+    const typed    = item.sets.some(function (set) {
+        return set.reps > 0 || set.repsL > 0 || set.sec > 0;
+    });
+
+    item.exId = exId;
+    item.name = exercise.name;
+    item.kind = exercise.kind;
+    item.uni  = Boolean(exercise.uni);
+
+    if (!sameKind) {
+        item.sets = item.sets.map(function () {
+            return emptySet(exercise.kind);
+        });
+    }
+    if (!sameKind || !typed) {
+        prefillKg(sessionId, item, null);     // đã gõ reps thì giữ nguyên số đã gõ
+    }
+}
+
+
+// ---------- Mở, bắt đầu, hoàn thành ----------
+
+function openSession(sessionId) {
+    trainView     = 'session';
+    openSessionId = sessionId;
+    openItemId    = null;
+    chartItemId   = null;
+    renderTrain();
+    window.scrollTo(0, 0);
+}
+
+// Bấm "Tập". workoutId = '' là buổi trống.
+function startSession(workoutId) {
+    // Buổi này đang tập dở trong ngày thì mở lại, không tạo thêm
+    const unfinished = (readDay(currentDate).sessions || []).find(function (session) {
+        return !isDone(session) && session.workoutId === workoutId;
+    });
+    if (unfinished) {
+        openSession(unfinished.id);
+        return;
+    }
+
+    const workout = findWorkout(workoutId);
+    const day     = editDay(currentDate);
+    if (!day.sessions) {
+        day.sessions = [];
+    }
+
+    const session = {
+        id:        newId(),
+        name:      workout ? workout.name : 'Buổi tập',
+        workoutId: workoutId,
+        done:      false,
+        exercises: []
+    };
+    day.sessions.push(session);
+
+    if (workout) {
+        for (const item of workout.items) {
+            if (findExercise(item.exId)) {
+                addExerciseToSession(session, item.exId, item.sets, item.repMin, item.repMax, item.kg);
+            }
+        }
+    }
+
+    saveDb();
+    renderAll();
+    openSession(session.id);
+}
+
+function removeSession(sessionId) {
+    const day    = db.days[locateSession(sessionId).date];
+    day.sessions = day.sessions.filter(function (session) {
+        return session.id !== sessionId;
+    });
+}
+
+// Bấm "Hoàn thành" (hoặc "Xong" khi sửa buổi cũ): bỏ các set trống
+function finishSession() {
+    const session = findSession(openSessionId);
+    const count   = countSets(session);
+    const empty   = count.total - count.filled;
+
+    if (count.filled === 0) {
+        if (!confirm('Chưa ghi set nào. Xoá buổi tập này?')) {
+            return;
+        }
+        removeSession(session.id);
+    }
+    else {
+        if (empty > 0 && !confirm('Còn ' + empty + ' set chưa ghi đủ kg / reps. Bỏ các set đó và lưu buổi tập?')) {
+            return;
+        }
+        for (const item of session.exercises) {
+            item.sets = item.sets.filter(function (set) {
+                return isFilled(set, item.kind, isUni(item));
+            });
+        }
+        session.exercises = session.exercises.filter(function (item) {
+            return item.sets.length > 0;
+        });
+        session.done = true;
+        showToast('Đã lưu buổi ' + session.name);
+    }
+
+    saveDb();
+    closeToList();
+}
+
+
+// ---------- Vẽ ----------
+
+function targetText(item) {
+    if (!item.repMin && !item.repMax) {
+        return '';
+    }
+    const unit = item.kind === 'time' ? 'giây' : 'rep';
+    let range  = item.repMin || item.repMax;
+    if (item.repMin && item.repMax && item.repMin !== item.repMax) {
+        range = item.repMin + '–' + item.repMax;
+    }
+    return 'Mục tiêu: ' + range + ' ' + unit;
+}
+
+function setInputHtml(ids, item, index, field, label) {
+    let value = item.sets[index][field];
+    if (!hasNumber(value)) {
+        value = '';
+    }
+    return '<input inputmode="decimal" aria-label="' + label + '" placeholder="' + label + '" ' + ids
+         + ' data-set="' + index + '" data-field="' + field + '" value="' + value + '">';
+}
+
+// Các dòng của 1 set: [≡] Tên bài | Kg | Reps | RIR
+// Bài từng bên: dòng đầu ghi kg, bên dưới là dòng Phải và dòng Trái.
+function setRowHtml(item, index, ids) {
+    let handle = '<span></span>';
+    let css    = 'set-row extra';
+    if (index === 0) {
+        handle = '<span class="drag-handle" aria-label="Giữ để kéo">≡</span>';
+        css    = 'set-row';
+    }
+
+    let label = escapeHtml(itemName(item));
+    if (item.sets.length > 1) {
+        label += ' <span class="muted">' + (index + 1) + '</span>';
+    }
+
+    const weightLabel = item.kind === 'body' ? '+kg' : 'kg';
+    let cells         = '';
+
+    if (item.sets.length === 0) {
+        cells = '<span class="muted">chưa có set</span>';
+    }
+    else if (item.kind === 'time') {
+        cells = '<span class="muted center">—</span>'
+              + setInputHtml(ids, item, index, 'sec', 'giây')
+              + '<span></span>';
+    }
+    else if (isUni(item)) {
+        cells = setInputHtml(ids, item, index, 'kg', weightLabel)
+              + '<span></span><span></span>';
+    }
+    else {
+        cells = setInputHtml(ids, item, index, 'kg',   weightLabel)
+              + setInputHtml(ids, item, index, 'reps', 'reps')
+              + setInputHtml(ids, item, index, 'rir',  'RIR');
+    }
+
+    let html = '<div class="' + css + '">'
+             +     handle
+             +     '<button class="name" data-action="open-item" ' + ids + '>' + label + '</button>'
+             +     cells
+             + '</div>';
+
+    if (isUni(item) && item.sets.length > 0) {
+        html += sideRowHtml(item, index, ids, 'Phải', 'reps',  'rir')
+             +  sideRowHtml(item, index, ids, 'Trái', 'repsL', 'rirL');
+    }
+
+    return html;
+}
+
+function sideRowHtml(item, index, ids, side, repsField, rirField) {
+    return '<div class="set-row side extra">'
+         +     '<span></span>'
+         +     '<span class="muted">' + side + '</span>'
+         +     '<span></span>'
+         +     setInputHtml(ids, item, index, repsField, 'reps')
+         +     setInputHtml(ids, item, index, rirField,  'RIR')
+         + '</div>';
+}
+
+// Mục tiêu và mấy buổi gần nhất
+function historyHtml(session, item) {
+    const history = pastHistory(item.exId, item.kind, session.id).slice(-HISTORY_COUNT);
+    let html      = '';
+
+    if (targetText(item) !== '') {
+        html += '<div>' + targetText(item) + '</div>';
+    }
+    if (history.length === 0) {
+        html += '<div>Chưa có lần tập trước</div>';
+    }
+    for (const past of history) {
+        html += '<div><b>' + dateLabel(past.date) + '</b> '
+             +  past.sets.map(function (set) {
+                    return setText(set, item.kind);
+                }).join(' · ')
+             +  '</div>';
+    }
+
+    return '<div class="history extra">' + html + '</div>';
+}
+
+// Ô tuỳ chọn, mở ra khi bấm vào tên bài
+function itemPanelHtml(item, ids) {
+    let html = '<button class="small" data-action="add-set" ' + ids + '>+ Thêm set</button>';
+
+    if (item.sets.length > 1) {
+        for (let i = 0; i < item.sets.length; i++) {
+            html += '<button class="small danger" data-action="delete-set" data-set="' + i + '" ' + ids + '>'
+                 +  'Xoá set ' + (i + 1) + '</button>';
+        }
+    }
+
+    const chartCss = chartItemId === item.id ? 'small active' : 'small';
+    html += '<button class="' + chartCss + '" data-action="toggle-chart" ' + ids + '>Biểu đồ</button>'
+         +  '<button class="small danger" data-action="delete-item" '      + ids + '>Xoá bài</button>';
+
+    if (item.kind !== 'time') {
+        html += '<label class="check"><input type="checkbox" data-uni="1" ' + ids + (item.uni ? ' checked' : '') + '>'
+             +  'Tập từng bên (phải / trái)</label>';
+    }
+
+    html += pickerHtml('Đổi tên / đổi bài (chỉ buổi này)', 'data-target="replace" ' + ids);
+
+    if (chartItemId === item.id) {
+        html += '<div class="panel-chart">' + progressHtml(item.exId, item.kind) + '</div>';
+    }
+
+    return '<div class="panel extra">' + html + '</div>';
+}
+
+function sessionExerciseHtml(session, item) {
+    const ids = 'data-session="' + session.id + '" data-item="' + item.id + '"';
+    let rows  = '';
+
+    for (let i = 0; i < Math.max(1, item.sets.length); i++) {
+        rows += setRowHtml(item, i, ids);
+    }
+
+    let panel = '';
+    if (openItemId === item.id) {
+        panel = itemPanelHtml(item, ids);
+    }
+
+    return '<div class="drag-block exercise" data-key="' + item.id + '">'
+         +     rows
+         +     panel
+         +     historyHtml(session, item)
+         + '</div>';
+}
+
+function renderSession() {
+    if (trainView !== 'session') {
+        byId('train-session').innerHTML = '';
+        return;
+    }
+
+    const found   = locateSession(openSessionId);
+    const session = found.session;
+    const state   = isDone(session) ? 'đã hoàn thành' : 'đang tập';
+    const finish  = isDone(session) ? 'Xong' : 'Hoàn thành';
+
+    let html = '<button class="back" data-action="back">‹ Danh sách</button>'
+             + '<div class="card">'
+             +     '<div class="item-top">'
+             +         '<h2>' + escapeHtml(session.name) + '</h2>'
+             +         '<button class="small danger" data-action="delete-session">Xoá buổi</button>'
+             +     '</div>'
+             +     '<p class="muted">Ngày ' + dateLabel(found.date) + ' · ' + state + '.<br>'
+             +         'Bấm tên bài để sửa. Giữ ≡ rồi kéo để đổi thứ tự.</p>'
+             +     '<div class="set-row head muted"><span></span><span>Bài tập</span><span>Kg</span><span>Reps</span><span>RIR</span></div>'
+             +     '<div class="drag-list" data-type="session" data-session="' + session.id + '">';
+
+    for (const item of session.exercises) {
+        html += sessionExerciseHtml(session, item);
+    }
+
+    html +=     '</div>'
+         +      '<div class="exercise">'
+         +          pickerHtml('Thêm bài vào buổi này', 'data-target="add" data-session="' + session.id + '"')
+         +      '</div>'
+         +  '</div>'
+         +  '<button class="primary" data-action="finish">' + finish + '</button>';
+
+    byId('train-session').innerHTML = html;
+    scrollChartsToEnd();
+}
+
+
+// ---------- Sự kiện ----------
+
+function handleSessionClick(button) {
+    const action = button.dataset.action;
+    const itemId = button.dataset.item;
+
+    if (action === 'back') {
+        closeToList();
+        return;
+    }
+    if (action === 'finish') {
+        finishSession();
+        return;
+    }
+    if (action === 'open-item') {
+        openItemId  = (openItemId === itemId) ? null : itemId;
+        chartItemId = null;
+        renderSession();
+        return;
+    }
+    if (action === 'toggle-chart') {
+        chartItemId = (chartItemId === itemId) ? null : itemId;
+        renderSession();
+        return;
+    }
+
+    const session = findSession(openSessionId);
+
+    if (action === 'delete-session') {
+        if (!confirm('Xoá cả buổi tập này?')) {
+            return;
+        }
+        removeSession(session.id);
+        saveDb();
+        closeToList();
+        return;
+    }
+    else if (action === 'delete-item') {
+        if (!confirm('Xoá bài này khỏi buổi tập?')) {
+            return;
+        }
+        session.exercises = session.exercises.filter(function (item) {
+            return item.id !== itemId;
+        });
+    }
+    else if (action === 'add-set') {
+        const item = findSessionExercise(session.id, itemId);
+        const last = item.sets[item.sets.length - 1];
+        const set  = emptySet(item.kind);
+        if (last) {
+            set.kg = last.kg;
+        }
+        item.sets.push(set);
+    }
+    else if (action === 'delete-set') {
+        findSessionExercise(session.id, itemId).sets.splice(Number(button.dataset.set), 1);
+    }
+
+    saveDb();
+    renderAll();
+}
+
+// Ô đánh dấu "Tập từng bên" trong 1 bài
+function handleUniChange(checkbox) {
+    const item = findSessionExercise(openSessionId, checkbox.dataset.item);
+
+    item.uni = checkbox.checked;
+    setExerciseUni(item.exId, checkbox.checked);
+
+    saveDb();
+    renderAll();
+}
+
+// Lưu ngay khi đang gõ. Không vẽ lại bảng để bàn phím không bị đóng.
+function handleSetInput(input) {
+    const data = input.dataset;
+    const item = findSessionExercise(data.session, data.item);
+
+    item.sets[Number(data.set)][data.field] = parseNumber(input.value);
+
+    saveDb();
+    renderToday();
+
+    if (chartItemId === item.id) {
+        document.querySelector('.panel-chart').innerHTML = progressHtml(item.exId, item.kind);
+        scrollChartsToEnd();
+    }
+}

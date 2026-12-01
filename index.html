@@ -168,48 +168,63 @@
 
     <!-- ==================== TAB TẬP ==================== -->
     <section class="tab" id="tab-train">
-        <div class="card">
-            <h2>Bắt đầu buổi tập</h2>
-            <label>Chọn buổi <select id="session-template"></select></label>
-            <button class="primary" id="session-start">Bắt đầu</button>
+        <!-- Màn 1: danh sách -->
+        <div id="train-list">
+            <div id="active-sessions"></div>
+
+            <div class="card">
+                <h2>Buổi tập của tôi</h2>
+                <p class="muted" id="train-date-note" hidden></p>
+                <div id="workout-list"></div>
+                <button id="workout-new">+ Tạo buổi mới</button>
+            </div>
+
+            <details class="card">
+                <summary>Lịch sử</summary>
+                <div id="history-list"></div>
+            </details>
+
+            <details class="card" id="progress-card">
+                <summary>Tiến bộ từng bài</summary>
+                <label>Bài tập <select id="progress-exercise"></select></label>
+                <div id="progress-view"></div>
+            </details>
+
+            <details class="card">
+                <summary>Danh sách bài tập</summary>
+                <div id="exercise-form">
+                    <label>Tên bài <input id="exercise-name"></label>
+                    <label>Nhóm cơ   <select id="exercise-group"></select></label>
+                    <label>Cách ghi  <select id="exercise-kind"></select></label>
+                    <label class="check"><input type="checkbox" id="exercise-uni">Tập từng bên (phải / trái)</label>
+                    <button class="primary" id="exercise-save">Thêm bài</button>
+                    <button id="exercise-cancel" hidden>Huỷ</button>
+                </div>
+                <label>Tìm trong danh sách <input id="exercise-search" type="search"></label>
+                <div id="exercise-list"></div>
+            </details>
         </div>
 
-        <div id="session-list"></div>
+        <!-- Màn 2: 1 buổi tập (vẽ trong train-session.js) -->
+        <div id="train-session" hidden></div>
 
-        <details class="card">
-            <summary>Buổi tập của tôi (tạo, sửa)</summary>
-            <div id="template-list"></div>
-
-            <h3 id="template-title">Tạo buổi mới</h3>
-            <label>Tên buổi <input id="template-name" placeholder="ví dụ: Full body A"></label>
-            <p class="muted">Giữ ≡ rồi kéo để đổi thứ tự. Kg chỉ dùng khi bài chưa tập lần nào.</p>
-            <div id="template-items" class="drag-list" data-type="template"></div>
-            <div class="picker" data-target="template">
-                <label>Thêm bài <input type="search" class="pick-input" placeholder="gõ tên bài"></label>
-                <div class="suggest"></div>
+        <!-- Màn 3: soạn buổi tập mẫu -->
+        <div id="train-template" hidden>
+            <button class="back" id="template-back">‹ Danh sách</button>
+            <div class="card">
+                <h2 id="template-title">Tạo buổi mới</h2>
+                <label>Tên buổi <input id="template-name" placeholder="ví dụ: Posterior"></label>
+                <p class="muted">Giữ ≡ rồi kéo để đổi thứ tự. Kg chỉ dùng khi bài chưa tập lần nào.</p>
+                <div id="template-items" class="drag-list" data-type="template"></div>
+                <div class="picker" data-target="template">
+                    <label>Thêm bài <input type="search" class="pick-input" placeholder="gõ tên bài"></label>
+                    <div class="suggest"></div>
+                </div>
+                <button class="primary" id="template-save">Lưu buổi tập</button>
+                <button id="template-cancel">Huỷ</button>
+                <button class="danger" id="template-delete" hidden>Xoá buổi này</button>
             </div>
-            <button class="primary" id="template-save">Lưu buổi tập</button>
-            <button id="template-cancel" hidden>Huỷ</button>
-        </details>
-
-        <details class="card" id="progress-card">
-            <summary>Tiến bộ từng bài</summary>
-            <label>Bài tập <select id="progress-exercise"></select></label>
-            <div id="progress-view"></div>
-        </details>
-
-        <details class="card">
-            <summary>Danh sách bài tập</summary>
-            <div id="exercise-form">
-                <label>Tên bài <input id="exercise-name"></label>
-                <label>Nhóm cơ   <select id="exercise-group"></select></label>
-                <label>Cách ghi  <select id="exercise-kind"></select></label>
-                <button class="primary" id="exercise-save">Thêm bài</button>
-                <button id="exercise-cancel" hidden>Huỷ</button>
-            </div>
-            <label>Tìm trong danh sách <input id="exercise-search" type="search"></label>
-            <div id="exercise-list"></div>
-        </details>
+        </div>
     </section>
 
     <!-- ==================== TAB CÂN NẶNG ==================== -->
@@ -260,7 +275,10 @@
 <script src="tab-activity.js"></script>
 <script src="tab-weight.js"></script>
 <script src="drag.js"></script>
-<script src="tab-train.js"></script>
+<script src="train-history.js"></script>
+    <script src="train-session.js"></script>
+    <script src="train-edit.js"></script>
+    <script src="tab-train.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -79,17 +79,12 @@ function renderToday() {
     const sessions = day.sessions || [];
     if (sessions.length > 0) {
         trainText = sessions.map(function (session) {
-            let done  = 0;
-            let total = 0;
-            for (const exercise of session.exercises) {
-                for (const set of exercise.sets) {
-                    total += 1;
-                    if (isFilled(set, exercise.kind)) {
-                        done += 1;
-                    }
-                }
+            const count = countSets(session);
+            let note    = count.filled + ' set';
+            if (!isDone(session)) {
+                note = 'đang tập, đã ghi ' + count.filled + '/' + count.total + ' set';
             }
-            return escapeHtml(session.name) + ' (đã ghi ' + done + '/' + total + ' set)';
+            return escapeHtml(session.name) + ' (' + note + ')';
         }).join('<br>');
     }
 
