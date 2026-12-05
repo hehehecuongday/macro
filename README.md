@@ -68,4 +68,5 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 - **Biểu đồ**: mỗi set 1 cột (bài từng bên: 1 cột mỗi bên), cao theo kg, trên cột ghi kg, reps, RIR.
   Pull-up, dip tính kg đeo thêm; plank tính giây.
 - Đổi tên ở mục **Danh sách bài tập** thì giữ lịch sử và đổi tên ở mọi nơi.
-- Buổi **Anterior** được tạo sẵn 1 lần (sửa trong `STARTER_WORKOUT`, file `data-train.js`).
+- Buổi **Upper** (23 bài, mỗi bài 1 set) được tạo sẵn 1 lần (sửa trong `UPPER_WORKOUT`, file `data-train.js`).
+- Bản cập nhật có Upper đã xoá hết buổi mẫu cũ và lịch sử tập cũ 1 lần, các phần khác giữ nguyên.

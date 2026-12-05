@@ -48,21 +48,34 @@ const EXERCISE_KINDS = {
     time:   'Tính giây'
 };
 
-// Buổi tập tạo sẵn (chỉ tạo 1 lần). Mỗi bài 1 set. [tên bài, nhóm cơ, kg ban đầu]
-const STARTER_WORKOUT = {
-    name: 'Anterior',
+// Buổi tập tạo sẵn (chỉ tạo 1 lần). Mỗi bài 1 set, chưa có kg. [tên bài, nhóm cơ]
+// Tên bắt đầu bằng "Uni" thì được đánh dấu "Tập từng bên" (phải / trái).
+const UPPER_WORKOUT = {
+    name: 'Upper',
     rows: [
-        ['Toosa Pullover',    'lung', 35  ],
-        ['Uni Flat Press',    'nguc', 75  ],
-        ['Uni Incline Press', 'nguc', 50  ],
-        ['TNF Incline Press', 'nguc', 40  ],
-        ['Elbow Pec Deck',    'nguc', 52.5],
-        ['Uni Lateral',       'vai',  25  ],
-        ['Uni Triceps PD',    'tay',  55  ],
-        ['Banded JM Press',   'tay',  50  ],
-        ['Leg Extension',     'chan', 250 ],
-        ['Hip Adduction',     'chan', 80  ],
-        ['Pendulum Squat',    'chan', 105 ]
+        ['Lying DB Pullover (costal + proximal longhead)',        'nguc'],
+        ['Flat Chest Press (starnal + costal)',                   'nguc'],
+        ['Incline Chest Press (clavicular)',                      'nguc'],
+        ['Elbow Pec Deck (starnal + costal)',                     'nguc'],
+        ['Upper Chest Fly (clavicular)',                          'nguc'],
+        ['Frontal Keenan Flap (lower lats bias isolation)',       'lung'],
+        ['Cable Pullover (upper lats bias isolation)',            'lung'],
+        ['Uni Cable Front Raise (A1 + A2)',                       'vai' ],
+        ['Uni Cable Behind Lateral (M1 + A3)',                    'vai' ],
+        ['Uni Cable Y Raise (P1 + P2 + lower traps)',             'vai' ],
+        ['Wide Grip Lat PD (lower lats bias)',                    'lung'],
+        ['Close Grip Lat PD (upper lats bias vertical pull)',     'lung'],
+        ['Sagittal Row (upper lats bias horizontal pull)',        'lung'],
+        ['Transverse Row (mid traps + rhomboids)',                'lung'],
+        ['Uni DB Recline Curl (biceps, lengthened)',              'tay' ],
+        ['Ez Bar Preacher Curl (biceps, brachialis bias)',        'tay' ],
+        ['TNF Reverse Curl (brachialis, brachioradialis bias)',   'tay' ],
+        ['Reverse Pec Deck (P3 + rear delt)',                     'vai' ],
+        ['Uni Triceps PD (distal long head bias)',                'tay' ],
+        ['Uni Ovh Triceps Ext (lengthened long head bias)',       'tay' ],
+        ['Uni Supination (biceps + supinator)',                   'tay' ],
+        ['Banded Smith JM Press (lateral + medial head)',         'tay' ],
+        ['Uni Smith Vertical Shrug (levator scapula)',            'vai' ]
     ]
 };
 

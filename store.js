@@ -63,26 +63,22 @@ function upgradeDb(data) {
 
     addNewDefaults(data.foods,     data.seededFoods,     DEFAULT_FOODS);
     addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
-    addStarterWorkout(data);
+    addUpperWorkout(data);
     markUniExercises(data);
 }
 
-// Tạo buổi tập có sẵn, đúng 1 lần (xoá đi thì không tự quay lại)
-function addStarterWorkout(data) {
-    if (data.seededStarter) {
+// Tạo buổi Upper có sẵn, đúng 1 lần (xoá đi thì không tự quay lại)
+function addUpperWorkout(data) {
+    if (data.seededUpper) {
         return;
     }
-    data.seededStarter = true;
-
-    const exists = data.workouts.some(function (workout) {
-        return plainText(workout.name) === plainText(STARTER_WORKOUT.name);
-    });
-    if (exists) {
-        return;
-    }
+    data.seededUpper   = true;
+    data.seededStarter = true;     // bản cũ từng tạo buổi Anterior, giờ không tạo nữa
 
     const items = [];
-    for (const [name, group, kg] of STARTER_WORKOUT.rows) {
+    for (const [name, group] of UPPER_WORKOUT.rows) {
+        const isUniName = plainText(name).startsWith('uni ');
+
         let exercise = data.exercises.find(function (one) {
             return plainText(one.name) === plainText(name);
         });
@@ -90,10 +86,26 @@ function addStarterWorkout(data) {
             exercise = { id: newId(), group: group, kind: 'weight', name: name };
             data.exercises.push(exercise);
         }
-        items.push({ exId: exercise.id, sets: 1, kg: kg, repMin: null, repMax: null });
+        if (isUniName) {
+            exercise.uni = true;
+        }
+        items.push({ exId: exercise.id, sets: 1, kg: null, repMin: null, repMax: null });
     }
 
-    data.workouts.push({ id: newId(), name: STARTER_WORKOUT.name, items: items });
+    data.workouts.push({ id: newId(), name: UPPER_WORKOUT.name, items: items });
+}
+
+// Xoá toàn bộ buổi mẫu và các buổi đã tập, đúng 1 lần, chỉ khi mở app (không chạy khi khôi phục sao lưu).
+// Ăn uống, cân nặng, vận động (cardio) và danh sách bài tập được giữ nguyên.
+function wipeOldTraining(data) {
+    if (data.seededUpper) {
+        return;
+    }
+
+    data.workouts = [];
+    for (const date in data.days) {
+        delete data.days[date].sessions;
+    }
 }
 
 // Đánh dấu "Tập từng bên" cho các bài có tên bắt đầu bằng "Uni", đúng 1 lần
@@ -139,8 +151,10 @@ function loadDb() {
         if (!isValidDb(data)) {
             throw new Error('Sai định dạng');
         }
+        wipeOldTraining(data);
         upgradeDb(data);
         db = data;
+        saveDb();                  // lưu ngay để lần sau không xoá lại
     }
     catch (error) {
         // Giữ lại bản lỗi để còn cứu được, rồi mới tạo dữ liệu mới
