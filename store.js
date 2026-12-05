@@ -64,7 +64,30 @@ function upgradeDb(data) {
     addNewDefaults(data.foods,     data.seededFoods,     DEFAULT_FOODS);
     addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
     addUpperWorkout(data);
+    addLowerWorkout(data);
     markUniExercises(data);
+}
+
+// Tạo 1 buổi mẫu từ danh sách [tên bài, nhóm cơ]. Mỗi bài 1 set, chưa có kg.
+// Bài chưa có thì tạo mới, tên bắt đầu bằng "Uni" thì đánh dấu "Tập từng bên".
+function createWorkout(data, template) {
+    const items = [];
+
+    for (const [name, group] of template.rows) {
+        let exercise = data.exercises.find(function (one) {
+            return plainText(one.name) === plainText(name);
+        });
+        if (!exercise) {
+            exercise = { id: newId(), group: group, kind: 'weight', name: name };
+            data.exercises.push(exercise);
+        }
+        if (plainText(name).startsWith('uni ')) {
+            exercise.uni = true;
+        }
+        items.push({ exId: exercise.id, sets: 1, kg: null, repMin: null, repMax: null });
+    }
+
+    data.workouts.push({ id: newId(), name: template.name, items: items });
 }
 
 // Tạo buổi Upper có sẵn, đúng 1 lần (xoá đi thì không tự quay lại)
@@ -75,24 +98,17 @@ function addUpperWorkout(data) {
     data.seededUpper   = true;
     data.seededStarter = true;     // bản cũ từng tạo buổi Anterior, giờ không tạo nữa
 
-    const items = [];
-    for (const [name, group] of UPPER_WORKOUT.rows) {
-        const isUniName = plainText(name).startsWith('uni ');
+    createWorkout(data, UPPER_WORKOUT);
+}
 
-        let exercise = data.exercises.find(function (one) {
-            return plainText(one.name) === plainText(name);
-        });
-        if (!exercise) {
-            exercise = { id: newId(), group: group, kind: 'weight', name: name };
-            data.exercises.push(exercise);
-        }
-        if (isUniName) {
-            exercise.uni = true;
-        }
-        items.push({ exId: exercise.id, sets: 1, kg: null, repMin: null, repMax: null });
+// Tạo buổi Lower có sẵn, đúng 1 lần
+function addLowerWorkout(data) {
+    if (data.seededLower) {
+        return;
     }
+    data.seededLower = true;
 
-    data.workouts.push({ id: newId(), name: UPPER_WORKOUT.name, items: items });
+    createWorkout(data, LOWER_WORKOUT);
 }
 
 // Xoá toàn bộ buổi mẫu và các buổi đã tập, đúng 1 lần, chỉ khi mở app (không chạy khi khôi phục sao lưu).

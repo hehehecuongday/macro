@@ -79,6 +79,20 @@ const UPPER_WORKOUT = {
     ]
 };
 
+// Buổi Lower, tạm thời (chỉ tạo 1 lần). Tên bài giữ nguyên như trong ảnh. [tên bài, nhóm cơ]
+const LOWER_WORKOUT = {
+    name: 'Lower',
+    rows: [
+        ['Leaning back leg extension (Rec fem bias)',                    'chan'],
+        ['Leaning forward leg extension (Vasti bias)',                   'chan'],
+        ['Squat pattern (Vasti bias)',                                   'chan'],
+        ['Hip flexion (Proximal rec fem bias)',                          'chan'],
+        ['Seated leg curl, toes in (IR) (ST + SM bias)',                 'chan'],
+        ['45 hip extension (ST, SM + BF long, BF long bias)',            'chan'],
+        ['Lying leg curl, toes out (ER) (BF bias)',                      'chan']
+    ]
+};
+
 // [id, nhóm, kiểu, tên]
 const DEFAULT_EXERCISES = [
     ['bench',        'nguc', 'weight', 'Bench press'],
