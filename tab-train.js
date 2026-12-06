@@ -59,7 +59,7 @@ function suggestionsHtml(query) {
         return plainText(exercise.name) === plain;
     });
     if (!exact) {
-        html += '<button class="small create" data-pick="">+ Tạo bài mới: ' + escapeHtml(query.trim()) + '</button>';
+        html += '<button class="small create" data-pick="">+ Create new exercise: ' + escapeHtml(query.trim()) + '</button>';
     }
 
     return html;
@@ -68,7 +68,7 @@ function suggestionsHtml(query) {
 function pickerHtml(label, attributes) {
     return '<div class="picker" ' + attributes + '>'
          +     '<label>' + label
-         +         '<input type="search" class="pick-input" placeholder="gõ tên bài">'
+         +         '<input type="search" class="pick-input" placeholder="type exercise name">'
          +     '</label>'
          +     '<div class="suggest"></div>'
          + '</div>';
@@ -86,7 +86,7 @@ function clearPickers(container) {
 function createExercise(name) {
     const exercise = { id: newId(), name: name, group: 'khac', kind: 'weight' };
     db.exercises.push(exercise);
-    showToast('Đã tạo bài mới');
+    showToast('Exercise created');
     return exercise.id;
 }
 
@@ -130,12 +130,12 @@ function renderActiveSessions() {
         if (isDone(found.session)) {
             continue;
         }
-        const when = found.date === todayString() ? 'hôm nay' : dateLabel(found.date);
+        const when = found.date === todayString() ? 'today' : dateLabel(found.date);
 
         html += '<div class="card active-session">'
-             +      '<span class="grow">Đang tập: <b>' + escapeHtml(found.session.name) + '</b><br>'
+             +      '<span class="grow">In progress: <b>' + escapeHtml(found.session.name) + '</b><br>'
              +          '<span class="muted">' + when + '</span></span>'
-             +      '<button class="small go" data-action="open-session" data-id="' + found.session.id + '">Tiếp tục</button>'
+             +      '<button class="small go" data-action="open-session" data-id="' + found.session.id + '">Resume</button>'
              +  '</div>';
     }
 
@@ -145,12 +145,12 @@ function renderActiveSessions() {
 function workoutRowHtml(id, name, note, canEdit) {
     let edit = '';
     if (canEdit) {
-        edit = '<button class="small" data-action="edit-template" data-id="' + id + '">Sửa</button>';
+        edit = '<button class="small" data-action="edit-template" data-id="' + id + '">Edit</button>';
     }
 
     return '<div class="line workout">'
          +     '<span class="grow"><b>' + escapeHtml(name) + '</b><br><span class="muted">' + note + '</span></span>'
-         +     '<button class="small go" data-action="train" data-id="' + id + '">Tập</button>'
+         +     '<button class="small go" data-action="train" data-id="' + id + '">Start</button>'
          +     edit
          + '</div>';
 }
@@ -159,16 +159,16 @@ function renderWorkoutList() {
     let html = '';
 
     for (const workout of db.workouts) {
-        html += workoutRowHtml(workout.id, workout.name, workout.items.length + ' bài', true);
+        html += workoutRowHtml(workout.id, workout.name, workout.items.length + ' exercises', true);
     }
-    html += workoutRowHtml('', 'Buổi trống', 'tự thêm bài', false);
+    html += workoutRowHtml('', 'Empty workout', 'add exercises yourself', false);
 
     byId('workout-list').innerHTML = html;
 
     // Đang xem ngày khác hôm nay thì nhắc buổi sẽ ghi vào ngày nào
     const note       = byId('train-date-note');
     note.hidden      = currentDate === todayString();
-    note.textContent = 'Bấm Tập sẽ ghi vào ngày ' + dateLabel(currentDate) + '.';
+    note.textContent = 'Start will log to ' + dateLabel(currentDate) + '.';
 }
 
 // Mục "Lịch sử": các buổi đã hoàn thành, mới nhất ở trên
@@ -186,7 +186,7 @@ function renderHistoryList() {
              +  '</div>';
     }
 
-    byId('history-list').innerHTML = html || '<p class="muted">Chưa có buổi nào.</p>';
+    byId('history-list').innerHTML = html || '<p class="muted">No workouts yet.</p>';
 }
 
 function closeToList() {

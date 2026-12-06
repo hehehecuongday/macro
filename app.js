@@ -8,10 +8,10 @@ function renderAll() {
     byId('date-input').value = currentDate;
 
     if (currentDate === todayString()) {
-        byId('date-today').textContent = 'Hôm nay';
+        byId('date-today').textContent = 'Today';
     }
     else {
-        byId('date-today').textContent = 'Về hôm nay';
+        byId('date-today').textContent = 'Back to today';
     }
 
     renderToday();
@@ -48,8 +48,9 @@ function showTab(name) {
 
 function setupNavigation() {
     document.querySelector('nav').addEventListener('click', function (event) {
-        if (event.target.dataset.tab) {
-            showTab(event.target.dataset.tab);
+        const button = event.target.closest('button');
+        if (button && button.dataset.tab) {
+            showTab(button.dataset.tab);
         }
     });
 

@@ -38,17 +38,17 @@ function average7(date) {
 function saveWeight() {
     const weight = parseNumber(byId('weight-input').value);
     if (weight === null || weight === 0) {
-        alert('Nhập cân nặng (kg).');
+        alert('Enter your weight (kg).');
         return;
     }
     editDay(currentDate).weight = weight;
     saveDb();
     renderAll();
-    showToast('Đã lưu cân nặng');
+    showToast('Weight saved');
 }
 
 function deleteWeight(date) {
-    if (!confirm('Xoá cân nặng ngày ' + shortDate(date) + '?')) {
+    if (!confirm('Delete the weight for ' + shortDate(date) + '?')) {
         return;
     }
     delete editDay(date).weight;
@@ -62,13 +62,13 @@ function deleteWeight(date) {
 function saveWeightGoal() {
     const goal = parseNumber(byId('weight-goal').value);
     if (goal === null) {
-        alert('Nhập cân nặng mục tiêu (0 = không đặt).');
+        alert('Enter a goal weight (0 = none).');
         return;
     }
     db.settings.weightGoal = goal;
     saveDb();
     renderAll();
-    showToast('Đã lưu mục tiêu');
+    showToast('Goal saved');
 }
 
 function renderWeightStats() {
@@ -84,19 +84,19 @@ function renderWeightStats() {
     if (goal > 0 && average !== null) {
         const difference = round1(average - goal);
         if (difference === 0) {
-            goalText = 'đã đạt';
+            goalText = 'goal reached';
         }
         else if (difference > 0) {
-            goalText = 'cần giảm ' + difference + ' kg';
+            goalText = difference + ' kg to lose';
         }
         else {
-            goalText = 'cần tăng ' + (-difference) + ' kg';
+            goalText = (-difference) + ' kg to gain';
         }
     }
 
     byId('weight-stats').innerHTML =
-          '<div class="line"><span>Trung bình 7 ngày</span><b>'  + averageText + '</b></div>'
-        + '<div class="line"><span>So với mục tiêu</span><b>'    + goalText    + '</b></div>';
+          '<div class="line"><span>7-day average</span><b>'  + averageText + '</b></div>'
+        + '<div class="line"><span>vs goal</span><b>'    + goalText    + '</b></div>';
 }
 
 function renderChart() {
@@ -111,7 +111,7 @@ function renderChart() {
     }
 
     if (list.length === 0) {
-        byId('weight-chart').innerHTML = '<p class="muted">Chưa có dữ liệu trong khoảng này.</p>';
+        byId('weight-chart').innerHTML = '<p class="muted">No data in this range.</p>';
         return;
     }
 
@@ -192,13 +192,13 @@ function renderWeightHistory() {
         html += '<div class="line">'
              +      '<span>' + shortDate(item.date) + '/' + item.date.slice(0, 4) + '</span>'
              +      '<span><b>' + item.weight + ' kg</b> '
-             +          '<button class="small danger" data-action="delete-weight" data-date="' + item.date + '">Xoá</button>'
+             +          '<button class="small danger" data-action="delete-weight" data-date="' + item.date + '">Delete</button>'
              +      '</span>'
              +  '</div>';
     }
 
     if (html === '') {
-        html = '<p class="muted">Chưa có lần cân nào.</p>';
+        html = '<p class="muted">No weigh-ins yet.</p>';
     }
 
     byId('weight-history').innerHTML = html;

@@ -57,7 +57,7 @@ function hasNumber(value) {
 // '75kg × 6 (RIR 1)'   hoặc từng bên: '75kg: P × 6 (RIR 1), T × 5 (RIR 0)'
 function setText(set, kind) {
     if (kind === 'time') {
-        return set.sec + ' giây';
+        return set.sec + ' sec';
     }
 
     let weight = set.kg + 'kg';
@@ -226,15 +226,15 @@ function columnChartHtml(history, kind) {
 function progressHtml(exId, kind) {
     const history = historyByDate(exerciseHistory(exId, kind));
     if (history.length === 0) {
-        return '<p class="muted">Chưa có số liệu tập.</p>';
+        return '<p class="muted">No training data yet.</p>';
     }
 
-    let note = 'Mỗi cột là 1 set, cao theo kg. Trên cột: kg, reps, RIR.';
+    let note = 'Each bar is 1 set, height = kg. Above the bar: kg, reps, RIR.';
     if (kind === 'body') {
-        note = 'Mỗi cột là 1 set, cao theo kg đeo thêm. Trên cột: kg, reps, RIR.';
+        note = 'Each bar is 1 set, height = added kg. Above the bar: kg, reps, RIR.';
     }
     else if (kind === 'time') {
-        note = 'Mỗi cột là 1 set, cao theo số giây.';
+        note = 'Each bar is 1 set, height = seconds.';
     }
 
     const hasSides = history.some(function (item) {
@@ -243,12 +243,12 @@ function progressHtml(exId, kind) {
         });
     });
     if (hasSides) {
-        note += ' P: phải, T: trái.';
+        note += ' R: right, L: left.';
     }
 
     let html = '<p class="muted">' + note + '</p>'
              + '<div class="column-chart">' + columnChartHtml(history, kind) + '</div>'
-             + '<h3>Tất cả các lần</h3>';
+             + '<h3>All sessions</h3>';
 
     for (const item of history.slice().reverse()) {
         const lines = item.sets.map(function (set) {
@@ -290,7 +290,7 @@ function renderProgress() {
 
     const exercise = findExercise(select.value);
     if (!exercise) {
-        byId('progress-view').innerHTML = '<p class="muted">Chưa có số liệu tập.</p>';
+        byId('progress-view').innerHTML = '<p class="muted">No training data yet.</p>';
         return;
     }
 

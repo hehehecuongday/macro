@@ -30,22 +30,22 @@ const PACE_TYPES  = ['Chạy bộ', 'Máy chạy bộ', 'Đi bộ'];     // hi�
 const SPEED_TYPES = ['Đạp xe', 'Xe đạp tại chỗ'];            // hiện km/h
 
 const EXERCISE_GROUPS = {
-    nguc: 'Ngực',
-    lung: 'Lưng',
-    vai:  'Vai',
-    chan: 'Chân, mông',
-    tay:  'Tay',
-    bung: 'Bụng, core',
-    khac: 'Khác'
+    nguc: 'Chest',
+    lung: 'Back',
+    vai:  'Shoulders',
+    chan: 'Legs, glutes',
+    tay:  'Arms',
+    bung: 'Abs, core',
+    khac: 'Other'
 };
 
 // kind: 'weight' = ghi mức tạ và rep
 //       'body'   = ghi tạ đeo thêm (0 = chỉ trọng lượng cơ thể) và rep
 //       'time'   = ghi số giây
 const EXERCISE_KINDS = {
-    weight: 'Tạ x rep',
-    body:   'Trọng lượng cơ thể',
-    time:   'Tính giây'
+    weight: 'Weight x reps',
+    body:   'Bodyweight',
+    time:   'Timed (seconds)'
 };
 
 // Mọi bài đều tập trong khoảng 6 - 8 reps (bài tính giây thì không có mục tiêu rep)

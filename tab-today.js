@@ -9,10 +9,10 @@ function macroBar(label, eaten, target) {
     }
 
     const left = round1(target - eaten);
-    let note   = 'còn ' + left + ' g';
+    let note   = left + ' g left';
     let css    = '';
     if (left < 0) {
-        note = 'dư ' + (-left) + ' g';
+        note = (-left) + ' g over';
         css  = 'over';
     }
 
@@ -32,9 +32,9 @@ function renderToday() {
     const target   = kcalOf(settings.targetP, settings.targetF, settings.targetC);
     const left     = Math.round(target - total.kcal);
 
-    let leftText = 'Còn ' + left + ' kcal';
+    let leftText = left + ' kcal left';
     if (left < 0) {
-        leftText = 'Dư ' + (-left) + ' kcal';
+        leftText = (-left) + ' kcal over';
     }
 
     byId('today-macro').innerHTML =
@@ -45,22 +45,22 @@ function renderToday() {
         + macroBar('Carb',    total.c, settings.targetC);
 
     // Cân nặng
-    let weightText = 'chưa nhập';
+    let weightText = 'not set';
     if (day.weight) {
         weightText = day.weight + ' kg';
     }
 
     // Steps
-    let stepText = 'chưa nhập';
+    let stepText = 'not set';
     if (day.steps !== undefined) {
-        stepText = day.steps.toLocaleString('vi-VN');
+        stepText = day.steps.toLocaleString('en-US');
         if (settings.stepGoal > 0) {
-            stepText += ' / ' + settings.stepGoal.toLocaleString('vi-VN');
+            stepText += ' / ' + settings.stepGoal.toLocaleString('en-US');
         }
     }
 
     // Cardio
-    let cardioText = 'chưa có';
+    let cardioText = 'none';
     if (day.cardio.length > 0) {
         let seconds = 0;
         let km      = 0;
@@ -68,37 +68,37 @@ function renderToday() {
             seconds += item.seconds;
             km      += item.km || 0;
         }
-        cardioText = day.cardio.length + ' buổi, ' + Math.round(seconds / 60) + ' phút';
+        cardioText = day.cardio.length + ' session(s), ' + Math.round(seconds / 60) + ' min';
         if (km > 0) {
             cardioText += ', ' + round1(km) + ' km';
         }
     }
 
     // Tập tạ
-    let trainText = 'chưa có';
+    let trainText = 'none';
     const sessions = day.sessions || [];
     if (sessions.length > 0) {
         trainText = sessions.map(function (session) {
             const count = countSets(session);
             let note    = count.filled + ' set';
             if (!isDone(session)) {
-                note = 'đang tập, đã ghi ' + count.filled + '/' + count.total + ' set';
+                note = 'in progress, ' + count.filled + '/' + count.total + ' sets logged';
             }
             return escapeHtml(session.name) + ' (' + note + ')';
         }).join('<br>');
     }
 
     byId('today-other').innerHTML =
-          '<div class="line"><span>Cân nặng</span><b>' + weightText + '</b></div>'
+          '<div class="line"><span>Weight</span><b>' + weightText + '</b></div>'
         + '<div class="line"><span>Steps</span><b>'    + stepText   + '</b></div>'
         + '<div class="line"><span>Cardio</span><b>'   + cardioText + '</b></div>'
-        + '<div class="line"><span>Tập tạ</span><b>'   + trainText  + '</b></div>';
+        + '<div class="line"><span>Lifting</span><b>'   + trainText  + '</b></div>';
 
     // Mục tiêu
     setInput('target-p', settings.targetP);
     setInput('target-f', settings.targetF);
     setInput('target-c', settings.targetC);
-    byId('target-kcal').textContent = 'Tổng mục tiêu: ' + Math.round(target) + ' kcal';
+    byId('target-kcal').textContent = 'Total target: ' + Math.round(target) + ' kcal';
 }
 
 function saveTargets() {
@@ -107,7 +107,7 @@ function saveTargets() {
     const c = parseNumber(byId('target-c').value);
 
     if (p === null || f === null || c === null) {
-        alert('Nhập đủ 3 số protein, fat, carb.');
+        alert('Enter all 3 numbers: protein, fat, carb.');
         return;
     }
 
@@ -116,7 +116,7 @@ function saveTargets() {
     db.settings.targetC = c;
     saveDb();
     renderAll();
-    showToast('Đã lưu mục tiêu');
+    showToast('Target saved');
 }
 
 
@@ -158,21 +158,21 @@ function importBackup(file) {
             data = JSON.parse(reader.result);
         }
         catch (error) {
-            alert('File không phải JSON hợp lệ.');
+            alert('The file is not valid JSON.');
             return;
         }
 
         if (!isValidDb(data)) {
-            alert('File này không phải file sao lưu của app.');
+            alert('This file is not a backup of this app.');
             return;
         }
 
-        if (confirm('Thay TOÀN BỘ dữ liệu hiện tại bằng dữ liệu trong file?')) {
+        if (confirm('Replace ALL current data with the data in this file?')) {
             upgradeDb(data);
             db = data;
             saveDb();
             renderAll();
-            showToast('Đã khôi phục');
+            showToast('Restored');
         }
     };
 

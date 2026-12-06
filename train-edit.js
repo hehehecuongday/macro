@@ -38,19 +38,19 @@ function renderTemplateItems() {
         if (!exercise) {
             continue;
         }
-        const unit = exercise.kind === 'time' ? 'Giây' : 'Rep';
+        const unit = exercise.kind === 'time' ? 'Seconds' : 'Rep';
 
         html += '<div class="drag-block exercise" data-key="' + i + '">'
              +      '<div class="item-top">'
-             +          '<span class="drag-handle" aria-label="Giữ để kéo">≡</span>'
+             +          '<span class="drag-handle" aria-label="Hold to drag">≡</span>'
              +          '<b class="grow">' + escapeHtml(exercise.name) + '</b>'
-             +          '<button class="small danger" data-action="remove-item" data-index="' + i + '">Bỏ</button>'
+             +          '<button class="small danger" data-action="remove-item" data-index="' + i + '">Remove</button>'
              +      '</div>'
              +      '<div class="template-row extra">'
              +          templateInputHtml(i, 'sets',   'Số set')
              +          templateInputHtml(i, 'kg',     'Kg')
              +          templateInputHtml(i, 'repMin', unit + ' từ')
-             +          templateInputHtml(i, 'repMax', unit + ' đến')
+             +          templateInputHtml(i, 'repMax', unit + ' to')
              +      '</div>'
              +  '</div>';
     }
@@ -71,7 +71,7 @@ function openTemplate(workoutId) {
     templateOriginal = JSON.stringify(templateDraft);
 
     byId('template-name').value        = templateDraft.name;
-    byId('template-title').textContent = workout ? 'Sửa buổi tập' : 'Tạo buổi mới';
+    byId('template-title').textContent = workout ? 'Edit workout' : 'New workout';
     byId('template-delete').hidden     = !workout;
     byId('template-items').innerHTML   = '';
     clearPickers(byId('train-template'));
@@ -84,7 +84,7 @@ function openTemplate(workoutId) {
 // Nút "‹ Danh sách" và "Huỷ"
 function cancelTemplate() {
     const changed = JSON.stringify(templateDraft) !== templateOriginal;
-    if (changed && !confirm('Bỏ các thay đổi chưa lưu?')) {
+    if (changed && !confirm('Discard unsaved changes?')) {
         return;
     }
     closeToList();
@@ -94,16 +94,16 @@ function saveTemplate() {
     const name = templateDraft.name.trim();
 
     if (name === '') {
-        alert('Đặt tên cho buổi tập.');
+        alert('Name the workout.');
         return;
     }
     if (templateDraft.items.length === 0) {
-        alert('Thêm ít nhất 1 bài.');
+        alert('Add at least 1 exercise.');
         return;
     }
     for (const item of templateDraft.items) {
         if (!Number.isInteger(item.sets) || item.sets < 1 || item.sets > 20) {
-            alert('Số set phải là số nguyên từ 1 đến 20.');
+            alert('Sets must be a whole number from 1 to 20.');
             return;
         }
     }
@@ -126,11 +126,11 @@ function saveTemplate() {
 
     saveDb();
     closeToList();
-    showToast('Đã lưu buổi ' + name);
+    showToast('Workout saved: ' + name);
 }
 
 function deleteTemplate() {
-    if (!confirm('Xoá buổi mẫu này? Các buổi đã tập vẫn giữ nguyên.')) {
+    if (!confirm('Delete this workout template? Past sessions stay unchanged.')) {
         return;
     }
     db.workouts = db.workouts.filter(function (one) {
@@ -176,11 +176,11 @@ function renderExerciseList() {
         }
 
         for (const exercise of list) {
-            const tag = exercise.uni ? ' <span class="muted">(từng bên)</span>' : '';
+            const tag = exercise.uni ? ' <span class="muted">(per side)</span>' : '';
 
             html += '<div class="line"><span>' + escapeHtml(exercise.name) + tag + '</span><span>'
-                 +      '<button class="small" data-action="edit-exercise" data-id="' + exercise.id + '">Sửa</button> '
-                 +      '<button class="small danger" data-action="delete-exercise" data-id="' + exercise.id + '">Xoá</button>'
+                 +      '<button class="small" data-action="edit-exercise" data-id="' + exercise.id + '">Edit</button> '
+                 +      '<button class="small danger" data-action="delete-exercise" data-id="' + exercise.id + '">Delete</button>'
                  +  '</span></div>';
         }
     }
@@ -194,7 +194,7 @@ function clearExerciseForm() {
     byId('exercise-group').value      = 'khac';
     byId('exercise-kind').value       = 'weight';
     byId('exercise-uni').checked      = false;
-    byId('exercise-save').textContent = 'Thêm bài';
+    byId('exercise-save').textContent = 'Add exercise';
     byId('exercise-cancel').hidden    = true;
 }
 
@@ -205,7 +205,7 @@ function editExercise(exId) {
     byId('exercise-group').value      = exercise.group;
     byId('exercise-kind').value       = exercise.kind;
     byId('exercise-uni').checked      = Boolean(exercise.uni);
-    byId('exercise-save').textContent = 'Lưu thay đổi';
+    byId('exercise-save').textContent = 'Save changes';
     byId('exercise-cancel').hidden    = false;
     byId('exercise-form').scrollIntoView({ behavior: 'smooth' });
 }
@@ -213,7 +213,7 @@ function editExercise(exId) {
 function saveExercise() {
     const name = byId('exercise-name').value.trim();
     if (name === '') {
-        alert('Nhập tên bài.');
+        alert('Enter an exercise name.');
         return;
     }
 
@@ -237,13 +237,13 @@ function saveExercise() {
     saveDb();
     clearExerciseForm();
     renderAll();
-    showToast('Đã lưu bài tập');
+    showToast('Exercise saved');
 }
 
 function deleteExercise(exId) {
     const exercise = findExercise(exId);
-    if (!confirm('Xoá "' + exercise.name + '"? Bài này cũng bị bỏ khỏi các buổi mẫu và mục Tiến bộ. '
-               + 'Các buổi đã tập vẫn giữ nguyên.')) {
+    if (!confirm('Delete "' + exercise.name + '"? It is also removed from workout templates and Progress. '
+               + 'Past sessions stay unchanged.')) {
         return;
     }
 

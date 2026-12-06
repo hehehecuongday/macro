@@ -38,7 +38,7 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `drag.js` | Kéo thả đổi thứ tự bài tập |
 | `app.js` | Khởi động, chuyển tab, chuyển ngày |
 | `index.html`, `style.css` | Giao diện |
-| `playfair-display-*.woff2`, `newsreader-*.woff2`, `font-license.txt` | Font chữ Playfair Display (tiêu đề, số lớn), Newsreader (nội dung) và giấy phép (SIL OFL) |
+| `be-vietnam-pro-*.woff2`, `font-license.txt` | Font chữ Be Vietnam Pro (có dấu tiếng Việt) và giấy phép (SIL OFL) |
 | `sw.js`, `manifest.webmanifest`, icon | Cài app và chạy offline |
 
 Lưu ý: món hay bài tập **mới** thêm vào file (id chưa từng có) sẽ tự xuất hiện trong app.
@@ -56,7 +56,8 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 ## Ghi buổi tập
 
 - Tab Tập hiện danh sách buổi. Bấm **Tập** để mở bảng ghi, **Sửa** để sửa buổi mẫu.
-- Giao diện kiểu báo cũ: nền giấy ngả vàng, mực đen, khung viền đôi, nút đen đặc, chữ tiêu đề lem mực như in cũ (bộ lọc `ink` trong `index.html`, chỉnh độ lem ở `feDisplacementMap scale`). Số **reps** và **RIR** đổi màu khi gõ: xanh lá là đúng vùng (reps 6–8, RIR 0–2),
+- Giao diện tiếng Anh (chữ lưu trong dữ liệu cũ như loại cardio vẫn giữ nguyên). Tên món có kèm tiếng Việt trong ngoặc để tìm bằng tiếng Việt. Thanh tab dưới có icon (SVG trong `index.html`).
+- Giao diện sáng, hiện đại: nền xám xanh nhạt, thẻ trắng bo góc, màu nhấn tím chàm (`--accent` đầu `style.css`), nút chính nền tím chữ trắng đậm. Số **reps** và **RIR** đổi màu khi gõ: xanh lá là đúng vùng (reps 6–8, RIR 0–2),
   xanh dương là dư sức (reps trên 8, RIR từ 3), đỏ là quá nặng (reps dưới 6).
   Đổi ngưỡng RIR ở `RIR_GOOD_MAX`, file `data-train.js`; đổi màu ở `--tone-good`, `--tone-high`, `--tone-low`, file `style.css`.
 - Mục tiêu của mọi bài là **6 – 8 reps** (hiện dưới tên bài). Muốn đổi cho 1 bài thì sửa trong buổi mẫu.

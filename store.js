@@ -68,6 +68,41 @@ function upgradeDb(data) {
     setDefaultRepTargets(data);
     markUniExercises(data);
     renameTransverseRow(data);
+    renameFoodsToEnglish(data);
+}
+
+// Đổi tên tiếng Việt cũ của các món có sẵn sang tên tiếng Anh, đúng 1 lần.
+// Món bạn đã tự sửa tên thì giữ nguyên. Nhật ký cũ cũng đổi theo cho đồng bộ.
+function renameFoodsToEnglish(data) {
+    if (data.seededEnglishFoods) {
+        return;
+    }
+    data.seededEnglishFoods = true;
+
+    for (const food of data.foods) {
+        const original = DEFAULT_FOODS.find(function (item) {
+            return item.id === food.id;
+        });
+        if (original && food.name === OLD_FOOD_NAMES[food.id]) {
+            food.name = original.name;
+        }
+    }
+
+    for (const date in data.days) {
+        for (const entry of data.days[date].meals || []) {
+            const original = DEFAULT_FOODS.find(function (item) {
+                return item.id === entry.foodId;
+            });
+            if (original && entry.name === OLD_FOOD_NAMES[entry.foodId]) {
+                entry.name = original.name;
+            }
+        }
+    }
+}
+
+// Tên hiển thị của đơn vị (dữ liệu vẫn lưu đơn vị tiếng Việt)
+function unitLabel(unit) {
+    return UNIT_LABELS[unit] || unit;
 }
 
 // Đổi tên bài "Transverse Row (mid traps + rhomboids)" thành "Kelso Shrug (mid traps + rhomboids)", đúng 1 lần.
@@ -209,7 +244,7 @@ function loadDb() {
         text = localStorage.getItem(STORAGE_KEY);
     }
     catch (error) {
-        alert('Không đọc được bộ nhớ của trình duyệt: ' + error.message);
+        alert('Cannot read the browser storage: ' + error.message);
     }
 
     if (text === null) {
@@ -220,7 +255,7 @@ function loadDb() {
     try {
         const data = JSON.parse(text);
         if (!isValidDb(data)) {
-            throw new Error('Sai định dạng');
+            throw new Error('Invalid format');
         }
         wipeOldTraining(data);
         upgradeDb(data);
@@ -230,7 +265,7 @@ function loadDb() {
     catch (error) {
         // Giữ lại bản lỗi để còn cứu được, rồi mới tạo dữ liệu mới
         localStorage.setItem(STORAGE_KEY + '_loi', text);
-        alert('Dữ liệu đã lưu bị lỗi. App tạo dữ liệu mới, bản lỗi vẫn được giữ lại.');
+        alert('The saved data is corrupted. The app started with new data; the corrupted copy is kept.');
         db = newDb();
     }
 }
@@ -240,7 +275,7 @@ function saveDb() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
     catch (error) {
-        alert('KHÔNG LƯU ĐƯỢC dữ liệu: ' + error.message);
+        alert('COULD NOT SAVE data: ' + error.message);
     }
 }
 

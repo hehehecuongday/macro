@@ -12,13 +12,13 @@ let editingCardioId = null;
 function saveSteps() {
     const steps = parseNumber(byId('steps-input').value);
     if (steps === null) {
-        alert('Nhập số bước.');
+        alert('Enter the step count.');
         return;
     }
     editDay(currentDate).steps = Math.round(steps);
     saveDb();
     renderAll();
-    showToast('Đã lưu steps');
+    showToast('Steps saved');
 }
 
 function deleteSteps() {
@@ -31,13 +31,13 @@ function deleteSteps() {
 function saveStepGoal() {
     const goal = parseNumber(byId('step-goal').value);
     if (goal === null) {
-        alert('Nhập mục tiêu số bước (0 = không đặt).');
+        alert('Enter a step goal (0 = none).');
         return;
     }
     db.settings.stepGoal = Math.round(goal);
     saveDb();
     renderAll();
-    showToast('Đã lưu mục tiêu');
+    showToast('Goal saved');
 }
 
 function renderStepHistory() {
@@ -49,7 +49,7 @@ function renderStepHistory() {
 
         let text = '-';
         if (day.steps !== undefined) {
-            text = day.steps.toLocaleString('vi-VN');
+            text = day.steps.toLocaleString('en-US');
             if (db.settings.stepGoal > 0 && day.steps >= db.settings.stepGoal) {
                 text += ' ✓';
             }
@@ -103,7 +103,7 @@ function renderCardioTypes(extra) {
     let html = '';
     for (const type of db.cardioTypes) {
         html += '<div class="line"><span>' + escapeHtml(type) + '</span>'
-             +  '<button class="small danger" data-type="' + escapeHtml(type) + '">Xoá</button></div>';
+             +  '<button class="small danger" data-type="' + escapeHtml(type) + '">Delete</button></div>';
     }
     byId('cardio-type-list').innerHTML = html;
 }
@@ -112,11 +112,11 @@ function addCardioType() {
     const name = byId('cardio-type-name').value.trim();
 
     if (name === '') {
-        alert('Nhập tên loại cardio.');
+        alert('Enter a cardio type name.');
         return;
     }
     if (allCardioTypes().includes(name)) {
-        alert('Loại này đã có.');
+        alert('This type already exists.');
         return;
     }
 
@@ -124,11 +124,11 @@ function addCardioType() {
     byId('cardio-type-name').value = '';
     saveDb();
     renderCardioTypes(name);
-    showToast('Đã thêm ' + name);
+    showToast('Added ' + name);
 }
 
 function deleteCardioType(name) {
-    if (!confirm('Xoá loại "' + name + '"? Các buổi đã ghi vẫn giữ nguyên.')) {
+    if (!confirm('Delete type "' + name + '"? Logged sessions stay unchanged.')) {
         return;
     }
     db.cardioTypes = db.cardioTypes.filter(function (type) {
@@ -161,14 +161,14 @@ function renderCardioList() {
              +      '<b>' + escapeHtml(item.type) + '</b>'
              +      '<div class="muted">' + detail + '</div>'
              +      '<div class="item-actions">'
-             +          '<button class="small" data-action="edit-cardio" data-id="' + item.id + '">Sửa</button>'
-             +          '<button class="small danger" data-action="delete-cardio" data-id="' + item.id + '">Xoá</button>'
+             +          '<button class="small" data-action="edit-cardio" data-id="' + item.id + '">Edit</button>'
+             +          '<button class="small danger" data-action="delete-cardio" data-id="' + item.id + '">Delete</button>'
              +      '</div>'
              +  '</div>';
     }
 
     if (html === '') {
-        html = '<p class="muted">Ngày này chưa có buổi cardio.</p>';
+        html = '<p class="muted">No cardio logged for this day.</p>';
     }
 
     byId('cardio-list').innerHTML = html;
@@ -180,7 +180,7 @@ function clearCardioForm() {
     byId('cardio-seconds').value    = '';
     byId('cardio-km').value         = '';
     byId('cardio-hr').value         = '';
-    byId('cardio-save').textContent = 'Thêm buổi cardio';
+    byId('cardio-save').textContent = 'Add cardio session';
     byId('cardio-cancel').hidden    = true;
 }
 
@@ -195,7 +195,7 @@ function editCardio(cardioId) {
     byId('cardio-seconds').value    = item.seconds % 60;
     byId('cardio-km').value         = item.km || '';
     byId('cardio-hr').value         = item.hr || '';
-    byId('cardio-save').textContent = 'Lưu thay đổi';
+    byId('cardio-save').textContent = 'Save changes';
     byId('cardio-cancel').hidden    = false;
     byId('cardio-form').scrollIntoView({ behavior: 'smooth' });
 }
@@ -233,11 +233,11 @@ function saveCardio() {
     saveDb();
     clearCardioForm();
     renderAll();
-    showToast('Đã lưu buổi cardio');
+    showToast('Cardio session saved');
 }
 
 function deleteCardio(cardioId) {
-    if (!confirm('Xoá buổi cardio này?')) {
+    if (!confirm('Delete this cardio session?')) {
         return;
     }
     const day  = editDay(currentDate);

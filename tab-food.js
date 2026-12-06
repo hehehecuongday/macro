@@ -16,7 +16,7 @@ function swapGroupOf(foodId) {
 
 function swapBoxHtml(entry) {
     const group = swapGroupOf(entry.foodId);
-    let options = '<option value="">-- Chọn món thay thế --</option>';
+    let options = '<option value="">-- Choose a replacement --</option>';
 
     for (const foodId in group) {
         const food = findFood(foodId);
@@ -35,7 +35,7 @@ function entryHtml(entry) {
 
     let swapButton = '';
     if (swapGroupOf(entry.foodId)) {
-        swapButton = '<button class="small" data-action="swap" data-id="' + entry.id + '">Đổi</button>';
+        swapButton = '<button class="small" data-action="swap" data-id="' + entry.id + '">Swap</button>';
     }
 
     let swapBox = '';
@@ -51,9 +51,9 @@ function entryHtml(entry) {
          +     '<div class="muted">P ' + round1(macro.p) + ' · F ' + round1(macro.f) + ' · C ' + round1(macro.c) + '</div>'
          +     '<div class="item-actions">'
          +         '<input class="amount-input" inputmode="decimal" data-id="' + entry.id + '" value="' + entry.amount + '">'
-         +         '<span class="unit">' + escapeHtml(entry.unit) + '</span>'
+         +         '<span class="unit">' + escapeHtml(unitLabel(entry.unit)) + '</span>'
          +         swapButton
-         +         '<button class="small danger" data-action="delete-entry" data-id="' + entry.id + '">Xoá</button>'
+         +         '<button class="small danger" data-action="delete-entry" data-id="' + entry.id + '">Delete</button>'
          +     '</div>'
          +     swapBox
          + '</div>';
@@ -77,7 +77,7 @@ function renderMeals() {
     }
 
     if (html === '') {
-        html = '<p class="muted">Ngày này chưa có món nào.</p>';
+        html = '<p class="muted">No food logged for this day.</p>';
     }
 
     const total = sumMacro(day.meals);
@@ -88,7 +88,7 @@ function renderMeals() {
 
 function addDailyMenu() {
     if (readDay(currentDate).meals.length > 0) {
-        if (!confirm('Ngày này đã có món. Vẫn thêm cả thực đơn?')) {
+        if (!confirm('This day already has food. Add the whole menu anyway?')) {
             return;
         }
     }
@@ -110,7 +110,7 @@ function addDailyMenu() {
     renderAll();
 
     if (missing.length > 0) {
-        alert('Thiếu món trong kho (đã bị xoá): ' + missing.join(', '));
+        alert('Missing from the food library (deleted): ' + missing.join(', '));
     }
 }
 
@@ -119,18 +119,18 @@ function addEntry() {
     const amount = parseNumber(byId('add-amount').value);
 
     if (!food) {
-        alert('Chưa chọn món.');
+        alert('No food selected.');
         return;
     }
     if (amount === null || amount === 0) {
-        alert('Nhập số lượng lớn hơn 0.');
+        alert('Enter an amount greater than 0.');
         return;
     }
 
     editDay(currentDate).meals.push(makeEntry(food, amount, byId('add-meal').value));
     saveDb();
     renderAll();
-    showToast('Đã thêm ' + food.name);
+    showToast('Added ' + food.name);
 }
 
 // Bớt hoặc trả lại 1 quả trứng, tuỳ trong ngày có thịt đỏ / đùi gà hay không
@@ -151,12 +151,12 @@ function syncEgg(day) {
     if (needReduce && !day.eggReduced && egg.amount >= 1) {
         egg.amount    -= 1;
         day.eggReduced = true;
-        showToast('Đã bớt 1 quả trứng');
+        showToast('Removed 1 egg');
     }
     else if (!needReduce && day.eggReduced) {
         egg.amount    += 1;
         day.eggReduced = false;
-        showToast('Đã trả lại 1 quả trứng');
+        showToast('Put 1 egg back');
     }
 }
 
@@ -199,7 +199,7 @@ function changeAmount(entryId, text) {
     });
 
     if (amount === null) {
-        alert('Số lượng không hợp lệ.');
+        alert('Invalid amount.');
     }
     else {
         entry.amount = amount;
@@ -213,11 +213,11 @@ function copyDay() {
     const mealKey  = byId('copy-meal').value;
 
     if (!fromDate) {
-        alert('Chọn ngày muốn chép.');
+        alert('Pick the date to copy from.');
         return;
     }
     if (fromDate === currentDate) {
-        alert('Ngày chép trùng với ngày đang xem.');
+        alert('That is the date you are viewing.');
         return;
     }
 
@@ -227,7 +227,7 @@ function copyDay() {
     });
 
     if (entries.length === 0) {
-        alert('Ngày đó không có món để chép.');
+        alert('That day has no food to copy.');
         return;
     }
 
@@ -241,7 +241,7 @@ function copyDay() {
 
     saveDb();
     renderAll();
-    showToast('Đã chép ' + entries.length + ' món');
+    showToast('Copied ' + entries.length + ' item(s)');
 }
 
 
@@ -275,13 +275,13 @@ function renderFoodSelect() {
     for (const group of foodsByGroup(byId('add-search').value)) {
         options += '<optgroup label="' + group.title + '">';
         for (const food of group.foods) {
-            options += '<option value="' + food.id + '">' + escapeHtml(food.name) + ' (' + food.unit + ')</option>';
+            options += '<option value="' + food.id + '">' + escapeHtml(food.name) + ' (' + unitLabel(food.unit) + ')</option>';
         }
         options += '</optgroup>';
     }
 
     if (options === '') {
-        options = '<option value="">Không tìm thấy món nào</option>';
+        options = '<option value="">No food found</option>';
     }
     select.innerHTML = options;
 
@@ -303,25 +303,25 @@ function renderFoodList() {
             let basis = '100 g';
             let extra = '';
             if (isPortionUnit(food.unit)) {
-                basis = '1 ' + food.unit;
+                basis = '1 ' + unitLabel(food.unit);
             }
             else if (food.unit !== 'g') {
-                extra = ' · 1 ' + food.unit + ' = ' + food.gramsPerUnit + ' g';
+                extra = ' · 1 ' + unitLabel(food.unit) + ' = ' + food.gramsPerUnit + ' g';
             }
 
             html += '<div class="item">'
                  +      '<b>' + escapeHtml(food.name) + '</b>'
                  +      '<div class="muted">' + basis + ': P ' + food.p + ' · F ' + food.f + ' · C ' + food.c + extra + '</div>'
                  +      '<div class="item-actions">'
-                 +          '<button class="small" data-action="edit-food" data-id="' + food.id + '">Sửa</button>'
-                 +          '<button class="small danger" data-action="delete-food" data-id="' + food.id + '">Xoá</button>'
+                 +          '<button class="small" data-action="edit-food" data-id="' + food.id + '">Edit</button>'
+                 +          '<button class="small danger" data-action="delete-food" data-id="' + food.id + '">Delete</button>'
                  +      '</div>'
                  +  '</div>';
         }
     }
 
     if (html === '') {
-        html = '<p class="muted">Không tìm thấy món nào.</p>';
+        html = '<p class="muted">No food found.</p>';
     }
 
     byId('food-list').innerHTML = html;
@@ -339,7 +339,7 @@ function setDefaultAmount() {
     else {
         byId('add-amount').value = 1;
     }
-    byId('add-unit').textContent = food.unit;
+    byId('add-unit').textContent = unitLabel(food.unit);
 }
 
 // Ẩn / hiện ô "1 đơn vị nặng" và đổi tiêu đề theo đơn vị
@@ -348,10 +348,10 @@ function updateGramsField() {
     byId('food-grams-row').hidden = (unit === 'g' || isPortionUnit(unit));
 
     if (isPortionUnit(unit)) {
-        byId('food-basis').textContent = 'Macro trên 1 ' + unit + ':';
+        byId('food-basis').textContent = 'Macros per 1 ' + unitLabel(unit) + ':';
     }
     else {
-        byId('food-basis').textContent = 'Macro trên 100 g:';
+        byId('food-basis').textContent = 'Macros per 100 g:';
     }
 }
 
@@ -364,7 +364,7 @@ function clearFoodForm() {
     byId('food-p').value            = '';
     byId('food-f').value            = '';
     byId('food-c').value            = '';
-    byId('food-save').textContent   = 'Thêm vào kho';
+    byId('food-save').textContent   = 'Add to library';
     byId('food-cancel').hidden      = true;
     updateGramsField();
 }
@@ -379,7 +379,7 @@ function editFood(foodId) {
     byId('food-p').value          = food.p;
     byId('food-f').value          = food.f;
     byId('food-c').value          = food.c;
-    byId('food-save').textContent = 'Lưu thay đổi';
+    byId('food-save').textContent = 'Save changes';
     byId('food-cancel').hidden    = false;
     updateGramsField();
     byId('food-form').scrollIntoView({ behavior: 'smooth' });
@@ -401,15 +401,15 @@ function saveFood() {
     }
 
     if (name === '') {
-        alert('Nhập tên món.');
+        alert('Enter a food name.');
         return;
     }
     if (p === null || f === null || c === null) {
-        alert('Nhập đủ protein, fat, carb (không có thì nhập 0).');
+        alert('Enter protein, fat and carb (0 if none).');
         return;
     }
     if (!gramsPerUnit) {
-        alert('Nhập 1 ' + unit + ' nặng bao nhiêu gram.');
+        alert('Enter how many grams 1 ' + unitLabel(unit) + ' weighs.');
         return;
     }
 
@@ -434,12 +434,12 @@ function saveFood() {
     clearFoodForm();
     renderAll();
     setDefaultAmount();
-    showToast('Đã lưu món');
+    showToast('Food saved');
 }
 
 function deleteFood(foodId) {
     const food = findFood(foodId);
-    if (!confirm('Xoá "' + food.name + '" khỏi kho? Nhật ký cũ vẫn giữ nguyên.')) {
+    if (!confirm('Delete "' + food.name + '" from the library? Past logs stay unchanged.')) {
         return;
     }
 

@@ -220,13 +220,13 @@ function finishSession() {
     const empty   = count.total - count.filled;
 
     if (count.filled === 0) {
-        if (!confirm('Chưa ghi set nào. Xoá buổi tập này?')) {
+        if (!confirm('No sets logged. Delete this workout?')) {
             return;
         }
         removeSession(session.id);
     }
     else {
-        if (empty > 0 && !confirm('Còn ' + empty + ' set chưa ghi đủ kg / reps. Bỏ các set đó và lưu buổi tập?')) {
+        if (empty > 0 && !confirm(empty + ' set(s) are missing kg / reps. Drop them and save the workout?')) {
             return;
         }
         for (const item of session.exercises) {
@@ -238,7 +238,7 @@ function finishSession() {
             return item.sets.length > 0;
         });
         session.done = true;
-        showToast('Đã lưu buổi ' + session.name);
+        showToast('Workout saved: ' + session.name);
     }
 
     saveDb();
@@ -256,12 +256,12 @@ function targetText(item) {
     if (!item.repMin && !item.repMax) {
         return '';
     }
-    const unit = item.kind === 'time' ? 'giây' : 'rep';
+    const unit = item.kind === 'time' ? 'sec' : 'rep';
     let range  = item.repMin || item.repMax;
     if (item.repMin && item.repMax && item.repMin !== item.repMax) {
         range = item.repMin + '–' + item.repMax;
     }
-    return 'Mục tiêu: ' + range + ' ' + unit;
+    return 'Target: ' + range + ' ' + unit;
 }
 
 // Khoảng reps mục tiêu của 1 bài: { min, max }. Bài tính giây thì không có (null).
@@ -321,7 +321,7 @@ function setRowHtml(item, index, ids) {
     let handle = '<span></span>';
     let css    = 'set-row extra';
     if (index === 0) {
-        handle = '<span class="drag-handle" aria-label="Giữ để kéo">≡</span>';
+        handle = '<span class="drag-handle" aria-label="Hold to drag">≡</span>';
         css    = 'set-row';
     }
 
@@ -334,11 +334,11 @@ function setRowHtml(item, index, ids) {
     let cells         = '';
 
     if (item.sets.length === 0) {
-        cells = '<span class="muted">chưa có set</span>';
+        cells = '<span class="muted">no sets yet</span>';
     }
     else if (item.kind === 'time') {
         cells = '<span class="muted center">—</span>'
-              + setInputHtml(ids, item, index, 'sec', 'giây')
+              + setInputHtml(ids, item, index, 'sec', 'sec')
               + '<span></span>';
     }
     else if (isUni(item)) {
@@ -358,8 +358,8 @@ function setRowHtml(item, index, ids) {
              + '</div>';
 
     if (isUni(item) && item.sets.length > 0) {
-        html += sideRowHtml(item, index, ids, 'Phải', 'reps',  'rir')
-             +  sideRowHtml(item, index, ids, 'Trái', 'repsL', 'rirL');
+        html += sideRowHtml(item, index, ids, 'Right', 'reps',  'rir')
+             +  sideRowHtml(item, index, ids, 'Left', 'repsL', 'rirL');
     }
 
     return html;
@@ -384,7 +384,7 @@ function historyHtml(session, item) {
         html += '<div>' + targetText(item) + '</div>';
     }
     if (history.length === 0) {
-        html += '<div>Chưa có lần tập trước</div>';
+        html += '<div>No previous session</div>';
     }
     for (const past of history) {
         html += '<div><b>' + dateLabel(past.date) + '</b> '
@@ -399,26 +399,26 @@ function historyHtml(session, item) {
 
 // Ô tuỳ chọn, mở ra khi bấm vào tên bài
 function itemPanelHtml(item, ids) {
-    let html = '<button class="small" data-action="add-set" ' + ids + '>+ Thêm set</button>';
+    let html = '<button class="small" data-action="add-set" ' + ids + '>+ Add set</button>';
 
     if (item.sets.length > 1) {
         for (let i = 0; i < item.sets.length; i++) {
             html += '<button class="small danger" data-action="delete-set" data-set="' + i + '" ' + ids + '>'
-                 +  'Xoá set ' + (i + 1) + '</button>';
+                 +  'Delete set ' + (i + 1) + '</button>';
         }
     }
 
     const chartCss = chartItemId === item.id ? 'small active' : 'small';
-    html += '<button class="' + chartCss + '" data-action="toggle-chart" ' + ids + '>Biểu đồ</button>';
+    html += '<button class="' + chartCss + '" data-action="toggle-chart" ' + ids + '>Chart</button>';
 
-    html += '<button class="small danger" data-action="delete-item" ' + ids + '>Xoá bài</button>';
+    html += '<button class="small danger" data-action="delete-item" ' + ids + '>Delete exercise</button>';
 
     if (item.kind !== 'time') {
         html += '<label class="check"><input type="checkbox" data-uni="1" ' + ids + (item.uni ? ' checked' : '') + '>'
-             +  'Tập từng bên (phải / trái)</label>';
+             +  'Per side (right / left)</label>';
     }
 
-    html += pickerHtml('Đổi tên / đổi bài (chỉ buổi này)', 'data-target="replace" ' + ids);
+    html += pickerHtml('Rename / swap exercise (this workout only)', 'data-target="replace" ' + ids);
 
     if (chartItemId === item.id) {
         html += '<div class="panel-chart">' + progressHtml(item.exId, item.kind) + '</div>';
@@ -455,18 +455,18 @@ function renderSession() {
 
     const found   = locateSession(openSessionId);
     const session = found.session;
-    const state   = isDone(session) ? 'đã hoàn thành' : 'đang tập';
-    const finish  = isDone(session) ? 'Xong' : 'Hoàn thành';
+    const state   = isDone(session) ? 'completed' : 'in progress';
+    const finish  = isDone(session) ? 'Done' : 'Finish';
 
-    let html = '<button class="back" data-action="back">‹ Danh sách</button>'
+    let html = '<button class="back" data-action="back">‹ Back</button>'
              + '<div class="card">'
              +     '<div class="item-top">'
              +         '<h2>' + escapeHtml(session.name) + '</h2>'
-             +         '<button class="small danger" data-action="delete-session">Xoá buổi</button>'
+             +         '<button class="small danger" data-action="delete-session">Delete workout</button>'
              +     '</div>'
-             +     '<p class="muted">Ngày ' + dateLabel(found.date) + ' · ' + state + '.<br>'
-             +         'Bấm tên bài để sửa. Giữ ≡ rồi kéo để đổi thứ tự.</p>'
-             +     '<div class="set-row head muted"><span></span><span>Bài tập</span><span>Kg</span><span>Reps</span><span>RIR</span></div>'
+             +     '<p class="muted">Date ' + dateLabel(found.date) + ' · ' + state + '.<br>'
+             +         'Tap an exercise name to edit. Hold ≡ and drag to reorder.</p>'
+             +     '<div class="set-row head muted"><span></span><span>Exercise</span><span>Kg</span><span>Reps</span><span>RIR</span></div>'
              +     '<div class="drag-list" data-type="session" data-session="' + session.id + '">';
 
     for (const item of session.exercises) {
@@ -475,7 +475,7 @@ function renderSession() {
 
     html +=     '</div>'
          +      '<div class="exercise">'
-         +          pickerHtml('Thêm bài vào buổi này', 'data-target="add" data-session="' + session.id + '"')
+         +          pickerHtml('Add exercise to this workout', 'data-target="add" data-session="' + session.id + '"')
          +      '</div>'
          +  '</div>'
          +  '<button class="primary" data-action="finish">' + finish + '</button>';
@@ -514,7 +514,7 @@ function handleSessionClick(button) {
     const session = findSession(openSessionId);
 
     if (action === 'delete-session') {
-        if (!confirm('Xoá cả buổi tập này?')) {
+        if (!confirm('Delete this whole workout?')) {
             return;
         }
         removeSession(session.id);
@@ -523,7 +523,7 @@ function handleSessionClick(button) {
         return;
     }
     else if (action === 'delete-item') {
-        if (!confirm('Xoá bài này khỏi buổi tập?')) {
+        if (!confirm('Remove this exercise from the workout?')) {
             return;
         }
         session.exercises = session.exercises.filter(function (item) {
