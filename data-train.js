@@ -48,6 +48,20 @@ const EXERCISE_KINDS = {
     time:   'Tính giây'
 };
 
+// Mọi bài đều tập trong khoảng 6 - 8 reps (bài tính giây thì không có mục tiêu rep)
+const DEFAULT_REP_MIN = 6;
+const DEFAULT_REP_MAX = 8;
+
+function defaultReps(kind) {
+    if (kind === 'time') {
+        return { repMin: null, repMax: null };
+    }
+    return { repMin: DEFAULT_REP_MIN, repMax: DEFAULT_REP_MAX };
+}
+
+// Màu của RIR: từ 0 đến RIR_GOOD_MAX là đúng vùng (xanh lá), cao hơn là còn dư sức (xanh dương)
+const RIR_GOOD_MAX = 2;
+
 // Buổi tập tạo sẵn (chỉ tạo 1 lần). Mỗi bài 1 set, chưa có kg. [tên bài, nhóm cơ]
 // Tên bắt đầu bằng "Uni" thì được đánh dấu "Tập từng bên" (phải / trái).
 const UPPER_WORKOUT = {
@@ -66,7 +80,7 @@ const UPPER_WORKOUT = {
         ['Wide Grip Lat PD (lower lats bias)',                    'lung'],
         ['Close Grip Lat PD (upper lats bias vertical pull)',     'lung'],
         ['Sagittal Row (upper lats bias horizontal pull)',        'lung'],
-        ['Transverse Row (mid traps + rhomboids)',                'lung'],
+        ['Kelso Shrug (mid traps + rhomboids)',                   'lung'],
         ['Uni DB Recline Curl (biceps, lengthened)',              'tay' ],
         ['Ez Bar Preacher Curl (biceps, brachialis bias)',        'tay' ],
         ['TNF Reverse Curl (brachialis, brachioradialis bias)',   'tay' ],

@@ -145,6 +145,7 @@ function replaceExercise(sessionId, itemId, exId) {
     item.uni  = Boolean(exercise.uni);
 
     if (!sameKind) {
+        Object.assign(item, defaultReps(exercise.kind));
         item.sets = item.sets.map(function () {
             return emptySet(exercise.kind);
         });
@@ -248,6 +249,10 @@ function finishSession() {
 // ---------- Vẽ ----------
 
 function targetText(item) {
+    // Buổi cũ chưa ghi mục tiêu thì dùng 6 - 8 reps
+    if (!item.repMin && !item.repMax && item.kind !== 'time') {
+        item = Object.assign({}, item, defaultReps(item.kind));
+    }
     if (!item.repMin && !item.repMax) {
         return '';
     }
@@ -259,12 +264,54 @@ function targetText(item) {
     return 'Mục tiêu: ' + range + ' ' + unit;
 }
 
+// Khoảng reps mục tiêu của 1 bài: { min, max }. Bài tính giây thì không có (null).
+function repRange(item) {
+    let min = item.repMin;
+    let max = item.repMax;
+
+    if (!min && !max && item.kind !== 'time') {
+        min = DEFAULT_REP_MIN;
+        max = DEFAULT_REP_MAX;
+    }
+    if (!min && !max) {
+        return null;
+    }
+    return { min: min || max, max: max || min };
+}
+
+// Tên màu của 1 ô: 'tone-good' đúng vùng, 'tone-high' dư sức, 'tone-low' quá nặng, '' là không tô
+function toneOf(item, field, value) {
+    if (!hasNumber(value)) {
+        return '';
+    }
+
+    if (field === 'rir' || field === 'rirL') {
+        return value <= RIR_GOOD_MAX ? 'tone-good' : 'tone-high';
+    }
+
+    const range = repRange(item);
+    if (!range || !(value > 0)) {
+        return '';
+    }
+    if (value < range.min) {
+        return 'tone-low';
+    }
+    if (value > range.max) {
+        return 'tone-high';
+    }
+    return 'tone-good';
+}
+
 function setInputHtml(ids, item, index, field, label) {
     let value = item.sets[index][field];
     if (!hasNumber(value)) {
         value = '';
     }
-    return '<input inputmode="decimal" aria-label="' + label + '" placeholder="' + label + '" ' + ids
+    let tone = '';
+    if (field !== 'kg' && field !== 'sec') {
+        tone = toneOf(item, field, item.sets[index][field]);
+    }
+    return '<input class="' + tone + '" inputmode="decimal" aria-label="' + label + '" placeholder="' + label + '" ' + ids
          + ' data-set="' + index + '" data-field="' + field + '" value="' + value + '">';
 }
 
@@ -362,8 +409,9 @@ function itemPanelHtml(item, ids) {
     }
 
     const chartCss = chartItemId === item.id ? 'small active' : 'small';
-    html += '<button class="' + chartCss + '" data-action="toggle-chart" ' + ids + '>Biểu đồ</button>'
-         +  '<button class="small danger" data-action="delete-item" '      + ids + '>Xoá bài</button>';
+    html += '<button class="' + chartCss + '" data-action="toggle-chart" ' + ids + '>Biểu đồ</button>';
+
+    html += '<button class="small danger" data-action="delete-item" ' + ids + '>Xoá bài</button>';
 
     if (item.kind !== 'time') {
         html += '<label class="check"><input type="checkbox" data-uni="1" ' + ids + (item.uni ? ' checked' : '') + '>'
@@ -515,7 +563,14 @@ function handleSetInput(input) {
     const data = input.dataset;
     const item = findSessionExercise(data.session, data.item);
 
-    item.sets[Number(data.set)][data.field] = parseNumber(input.value);
+    const value = parseNumber(input.value);
+    item.sets[Number(data.set)][data.field] = value;
+
+    // Đổi màu ô vừa gõ (không vẽ lại bảng để bàn phím không bị đóng)
+    input.classList.remove('tone-good', 'tone-high', 'tone-low');
+    if (data.field !== 'kg' && data.field !== 'sec' && toneOf(item, data.field, value) !== '') {
+        input.classList.add(toneOf(item, data.field, value));
+    }
 
     saveDb();
     renderToday();

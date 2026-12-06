@@ -65,7 +65,41 @@ function upgradeDb(data) {
     addNewDefaults(data.exercises, data.seededExercises, DEFAULT_EXERCISES);
     addUpperWorkout(data);
     addLowerWorkout(data);
+    setDefaultRepTargets(data);
     markUniExercises(data);
+    renameTransverseRow(data);
+}
+
+// Đổi tên bài "Transverse Row (mid traps + rhomboids)" thành "Kelso Shrug (mid traps + rhomboids)", đúng 1 lần.
+// Cũng sửa luôn nếu bài đang tên "Kelso Shrug" (bản app trước). Đổi trong thư viện bài và các buổi đã tập
+// (buổi mẫu nối bằng exId), nên lịch sử và biểu đồ giữ nguyên.
+const KELSO_NAME = 'Kelso Shrug (mid traps + rhomboids)';
+
+function renameTransverseRow(data) {
+    if (data.seededKelsoName) {
+        return;
+    }
+    data.seededKelsoName = true;
+
+    const exercise = data.exercises.find(function (one) {
+        const name = plainText(one.name);
+        return name.startsWith('transverse row') || name === 'kelso shrug';
+    });
+    if (!exercise) {
+        return;
+    }
+    exercise.name = KELSO_NAME;
+
+    for (const date in data.days) {
+        const sessions = data.days[date].sessions || [];
+        for (const session of sessions) {
+            for (const item of session.exercises) {
+                if (item.exId === exercise.id) {
+                    item.name = KELSO_NAME;
+                }
+            }
+        }
+    }
 }
 
 // Tạo 1 buổi mẫu từ danh sách [tên bài, nhóm cơ]. Mỗi bài 1 set, chưa có kg.
@@ -84,7 +118,8 @@ function createWorkout(data, template) {
         if (plainText(name).startsWith('uni ')) {
             exercise.uni = true;
         }
-        items.push({ exId: exercise.id, sets: 1, kg: null, repMin: null, repMax: null });
+        const reps = defaultReps(exercise.kind);
+        items.push({ exId: exercise.id, sets: 1, kg: null, repMin: reps.repMin, repMax: reps.repMax });
     }
 
     data.workouts.push({ id: newId(), name: template.name, items: items });
@@ -109,6 +144,26 @@ function addLowerWorkout(data) {
     data.seededLower = true;
 
     createWorkout(data, LOWER_WORKOUT);
+}
+
+// Đặt mục tiêu 6 - 8 reps cho mọi bài trong các buổi mẫu có sẵn, đúng 1 lần.
+// Sau đó bạn sửa lại trong buổi mẫu thì app giữ số bạn sửa.
+function setDefaultRepTargets(data) {
+    if (data.seededReps) {
+        return;
+    }
+    data.seededReps = true;
+
+    for (const workout of data.workouts) {
+        for (const item of workout.items) {
+            const exercise = data.exercises.find(function (one) {
+                return one.id === item.exId;
+            });
+            if (exercise) {
+                Object.assign(item, defaultReps(exercise.kind));
+            }
+        }
+    }
 }
 
 // Xoá toàn bộ buổi mẫu và các buổi đã tập, đúng 1 lần, chỉ khi mở app (không chạy khi khôi phục sao lưu).

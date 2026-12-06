@@ -102,11 +102,13 @@ function handlePick(button) {
     }
 
     if (target === 'template') {
-        templateDraft.items.push({ exId: exId, sets: 1, kg: null, repMin: null, repMax: null });
+        const reps = defaultReps(findExercise(exId).kind);
+        templateDraft.items.push({ exId: exId, sets: 1, kg: null, repMin: reps.repMin, repMax: reps.repMax });
         clearPickers(byId('train-template'));
     }
     else if (target === 'add') {
-        addExerciseToSession(findSession(picker.dataset.session), exId, 1, null, null, null);
+        const reps = defaultReps(findExercise(exId).kind);
+        addExerciseToSession(findSession(picker.dataset.session), exId, 1, reps.repMin, reps.repMax, null);
     }
     else if (target === 'replace') {
         replaceExercise(picker.dataset.session, picker.dataset.item, exId);
