@@ -105,31 +105,31 @@ function unitLabel(unit) {
     return UNIT_LABELS[unit] || unit;
 }
 
-// Đổi tên bài "Transverse Row (mid traps + rhomboids)" thành "Kelso Shrug (mid traps + rhomboids)", đúng 1 lần.
-// Cũng sửa luôn nếu bài đang tên "Kelso Shrug" (bản app trước). Đổi trong thư viện bài và các buổi đã tập
-// (buổi mẫu nối bằng exId), nên lịch sử và biểu đồ giữ nguyên.
+// Đổi mọi bài tên "Transverse Row ..." hoặc "Kelso Shrug" (viết thiếu phần trong ngoặc) thành
+// "Kelso Shrug (mid traps + rhomboids)", giống kiểu tên các bài trong buổi Upper.
+// Chạy mỗi lần mở app (không đổi gì nếu tên đã đúng), nên bài tạo thêm sau này cũng được sửa.
+// Đổi cả trong thư viện bài lẫn các buổi đã tập (theo tên), nên lịch sử và biểu đồ giữ nguyên.
 const KELSO_NAME = 'Kelso Shrug (mid traps + rhomboids)';
 
+function isKelsoOldName(name) {
+    const text = plainText(name);
+    return text.startsWith('transverse row') || text === 'kelso shrug';
+}
+
 function renameTransverseRow(data) {
-    if (data.seededKelsoName) {
-        return;
-    }
     data.seededKelsoName = true;
 
-    const exercise = data.exercises.find(function (one) {
-        const name = plainText(one.name);
-        return name.startsWith('transverse row') || name === 'kelso shrug';
-    });
-    if (!exercise) {
-        return;
+    for (const exercise of data.exercises) {
+        if (isKelsoOldName(exercise.name)) {
+            exercise.name = KELSO_NAME;
+        }
     }
-    exercise.name = KELSO_NAME;
 
     for (const date in data.days) {
         const sessions = data.days[date].sessions || [];
         for (const session of sessions) {
             for (const item of session.exercises) {
-                if (item.exId === exercise.id) {
+                if (isKelsoOldName(item.name)) {
                     item.name = KELSO_NAME;
                 }
             }
