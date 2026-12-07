@@ -317,17 +317,20 @@ function setInputHtml(ids, item, index, field, label) {
 
 // Các dòng của 1 set: [≡] Tên bài | Kg | Reps | RIR
 // Bài từng bên: dòng đầu ghi kg, bên dưới là dòng Phải và dòng Trái.
+// Bài có từ 2 set trở lên: tên bài ghi 1 lần ở dòng tiêu đề (titleRowHtml),
+// bên dưới mỗi set là 1 dòng "Set 1", "Set 2"... chỉ có ô nhập.
 function setRowHtml(item, index, ids) {
-    let handle = '<span></span>';
-    let css    = 'set-row extra';
-    if (index === 0) {
+    const grouped = item.sets.length > 1;
+    let handle    = '<span></span>';
+    let css       = 'set-row extra';
+    if (index === 0 && !grouped) {
         handle = '<span class="drag-handle" aria-label="Hold to drag">≡</span>';
         css    = 'set-row';
     }
 
-    let label = escapeHtml(itemName(item));
-    if (item.sets.length > 1) {
-        label += ' <span class="muted">' + (index + 1) + '</span>';
+    let label = '<button class="name" data-action="open-item" ' + ids + '>' + escapeHtml(itemName(item)) + '</button>';
+    if (grouped) {
+        label = '<span class="muted set-label">Set ' + (index + 1) + '</span>';
     }
 
     const weightLabel = item.kind === 'body' ? '+kg' : 'kg';
@@ -353,7 +356,7 @@ function setRowHtml(item, index, ids) {
 
     let html = '<div class="' + css + '">'
              +     handle
-             +     '<button class="name" data-action="open-item" ' + ids + '>' + label + '</button>'
+             +     label
              +     cells
              + '</div>';
 
@@ -363,6 +366,14 @@ function setRowHtml(item, index, ids) {
     }
 
     return html;
+}
+
+// Dòng tiêu đề của bài có nhiều set: [≡] Tên bài (bấm để mở bảng sửa)
+function titleRowHtml(item, ids) {
+    return '<div class="set-row title">'
+         +     '<span class="drag-handle" aria-label="Hold to drag">≡</span>'
+         +     '<button class="name" data-action="open-item" ' + ids + '>' + escapeHtml(itemName(item)) + '</button>'
+         + '</div>';
 }
 
 function sideRowHtml(item, index, ids, side, repsField, rirField) {
@@ -430,6 +441,10 @@ function itemPanelHtml(item, ids) {
 function sessionExerciseHtml(session, item) {
     const ids = 'data-session="' + session.id + '" data-item="' + item.id + '"';
     let rows  = '';
+
+    if (item.sets.length > 1) {
+        rows += titleRowHtml(item, ids);
+    }
 
     for (let i = 0; i < Math.max(1, item.sets.length); i++) {
         rows += setRowHtml(item, i, ids);
