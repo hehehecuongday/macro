@@ -663,3 +663,47 @@ svg .bar-column.left {
     border-color: var(--tone-low);
     font-weight:  600;
 }
+
+
+/* ---------- Đồng hồ buổi tập và banner nhắc ---------- */
+
+.timer {
+    margin:                0 0 8px;
+    font-size:             34px;
+    font-weight:           700;
+    color:                 var(--accent);
+    font-variant-numeric:  tabular-nums;
+}
+
+.timer.done {
+    font-size:   16px;
+    font-weight: 600;
+}
+
+.idle-banner {
+    position:      fixed;
+    top:           calc(env(safe-area-inset-top) + 8px);
+    left:          12px;
+    right:         12px;
+    z-index:       50;
+    padding:       14px;
+    background:    var(--accent);
+    color:         #ffffff;
+    border-radius: 18px;
+    box-shadow:    0 10px 30px rgba(79, 70, 229, 0.45);
+}
+
+.idle-banner[hidden] {
+    display: none;
+}
+
+.idle-banner p {
+    margin:      0 0 10px;
+    font-weight: 600;
+}
+
+.idle-banner button {
+    margin-right: 8px;
+    background:   #ffffff;
+    color:        var(--accent);
+}

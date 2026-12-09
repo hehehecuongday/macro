@@ -95,6 +95,7 @@ function start() {
     byId('copy-date').value = addDays(currentDate, -1);
     renderAll();
     showTab('today');
+    setupTimer();
 
     // Cho phép mở app khi không có mạng
     if ('serviceWorker' in navigator) {

@@ -28,6 +28,7 @@ const FILES = [
     'drag.js',
     'train-history.js',
     'train-session.js',
+    'train-timer.js',
     'train-edit.js',
     'tab-train.js',
     'app.js',

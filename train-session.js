@@ -189,6 +189,7 @@ function startSession(workoutId) {
         name:      workout ? workout.name : 'Buổi tập',
         workoutId: workoutId,
         done:      false,
+        startedAt: Date.now(),
         exercises: []
     };
     day.sessions.push(session);
@@ -237,6 +238,9 @@ function finishSession() {
         session.exercises = session.exercises.filter(function (item) {
             return item.sets.length > 0;
         });
+        if (!session.done) {
+            session.endedAt = Date.now();
+        }
         session.done = true;
         showToast('Workout saved: ' + session.name);
     }
@@ -462,6 +466,21 @@ function sessionExerciseHtml(session, item) {
          + '</div>';
 }
 
+// Đồng hồ (buổi đang tập) hoặc thời lượng (buổi đã xong)
+function timerHtml(session) {
+    if (!session.startedAt) {
+        return '';
+    }
+    if (!isDone(session)) {
+        return '<div class="timer" id="session-timer" data-session="' + session.id + '">'
+             + clockText(Date.now() - session.startedAt) + '</div>';
+    }
+    if (session.endedAt) {
+        return '<div class="timer done">Duration ' + durationText(sessionDuration(session)) + '</div>';
+    }
+    return '';
+}
+
 function renderSession() {
     if (trainView !== 'session') {
         byId('train-session').innerHTML = '';
@@ -479,6 +498,7 @@ function renderSession() {
              +         '<h2>' + escapeHtml(session.name) + '</h2>'
              +         '<button class="small danger" data-action="delete-session">Delete workout</button>'
              +     '</div>'
+             +     timerHtml(session)
              +     '<p class="muted">Date ' + dateLabel(found.date) + ' · ' + state + '.<br>'
              +         'Tap an exercise name to edit. Hold ≡ and drag to reorder.</p>'
              +     '<div class="set-row head muted"><span></span><span>Exercise</span><span>Kg</span><span>Reps</span><span>RIR</span></div>'

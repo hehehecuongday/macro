@@ -171,6 +171,15 @@ function renderWorkoutList() {
     note.textContent = 'Start will log to ' + dateLabel(currentDate) + '.';
 }
 
+// " · 52 min" sau tên buổi (buổi cũ không có mốc giờ thì để trống)
+function durationNote(session) {
+    const ms = sessionDuration(session);
+    if (ms === 0) {
+        return '';
+    }
+    return ' <span class="muted">· ' + durationText(ms) + '</span>';
+}
+
 // Mục "Lịch sử": các buổi đã hoàn thành, mới nhất ở trên
 function renderHistoryList() {
     let html = '';
@@ -181,8 +190,8 @@ function renderHistoryList() {
         }
         html += '<div class="line">'
              +      '<span class="date">' + dateLabel(found.date) + '</span>'
-             +      '<span class="grow">' + escapeHtml(found.session.name) + '</span>'
-             +      '<button class="small" data-action="open-session" data-id="' + found.session.id + '">Mở</button>'
+             +      '<span class="grow">' + escapeHtml(found.session.name) + durationNote(found.session) + '</span>'
+             +      '<button class="small" data-action="open-session" data-id="' + found.session.id + '">Open</button>'
              +  '</div>';
     }
 

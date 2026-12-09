@@ -76,3 +76,10 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 - Buổi **Upper** (23 bài, mỗi bài 1 set) được tạo sẵn 1 lần (sửa trong `UPPER_WORKOUT`, file `data-train.js`).
 - Buổi **Lower** (7 bài tạm thời, sửa trong `LOWER_WORKOUT`) cũng được tạo sẵn 1 lần.
 - Bản cập nhật có Upper đã xoá hết buổi mẫu cũ và lịch sử tập cũ 1 lần, các phần khác giữ nguyên.
+
+## Đồng hồ buổi tập
+
+- Bấm Start thì buổi tập lưu `startedAt`, bấm Finish thì lưu `endedAt`. Giờ chạy theo mốc thời gian thật nên thoát app rồi vào lại vẫn đúng. Buổi cũ (trước bản này) không có giờ nên không hiện thời lượng.
+- Có buổi đang tập dở mà hơn 5 phút không chạm vào app (hằng số `IDLE_LIMIT_MS` trong `train-timer.js`) thì hiện banner nhắc và phát 2 tiếng bíp. Mở lại app sau hơn 5 phút cũng hiện banner. Chỉ nhắc, không đổi giờ.
+- Giới hạn: web app không có server nên không bắn được thông báo khi app đã đóng. Banner chỉ hiện khi bạn mở app.
+
