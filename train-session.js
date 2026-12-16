@@ -13,6 +13,7 @@
 let openSessionId = null;    // buổi đang mở
 let openItemId    = null;    // bài đang mở ô tuỳ chọn
 let chartItemId   = null;    // bài đang xem biểu đồ
+let openLastIds   = {};      // các bài đang mở khung "Last time" (id bài -> true)
 
 
 // ---------- Tìm buổi tập ----------
@@ -253,7 +254,7 @@ function finishSession() {
 // ---------- Vẽ ----------
 
 function targetText(item) {
-    // Buổi cũ chưa ghi mục tiêu thì dùng 6 - 8 reps
+    // Buổi cũ chưa ghi mục tiêu thì dùng 4 - 10 reps
     if (!item.repMin && !item.repMax && item.kind !== 'time') {
         item = Object.assign({}, item, defaultReps(item.kind));
     }
@@ -390,26 +391,49 @@ function sideRowHtml(item, index, ids, side, repsField, rirField) {
          + '</div>';
 }
 
-// Mục tiêu và mấy buổi gần nhất
-function historyHtml(session, item) {
-    const history = pastHistory(item.exId, item.kind, session.id).slice(-HISTORY_COUNT);
-    let html      = '';
+// Mục tiêu rep + nút "Last time". Bấm nút thì mở khung xem lần tập trước của bài này
+// (từng set), kèm vài lần gần hơn bên dưới.
+function historyHtml(session, item, ids) {
+    const history = pastHistory(item.exId, item.kind, session.id);
+    const isOpen  = openLastIds[item.id] === true;
+    let html      = '<div class="history-bar extra">'
+                  +     '<span class="muted">' + targetText(item) + '</span>'
+                  +     '<button class="small last-btn' + (isOpen ? ' active' : '') + '" data-action="toggle-last" ' + ids + '>'
+                  +         'Last time ' + (isOpen ? '▴' : '▾')
+                  +     '</button>'
+                  + '</div>';
 
-    if (targetText(item) !== '') {
-        html += '<div>' + targetText(item) + '</div>';
+    if (!isOpen) {
+        return html;
     }
+
+    html += '<div class="last-card extra">';
     if (history.length === 0) {
-        html += '<div>No previous session</div>';
+        html += '<div class="muted">No previous session for this exercise.</div>';
     }
-    for (const past of history) {
-        html += '<div><b>' + dateLabel(past.date) + '</b> '
-             +  past.sets.map(function (set) {
-                    return setText(set, item.kind);
-                }).join(' · ')
-             +  '</div>';
-    }
+    else {
+        const last = history[history.length - 1];
+        html += '<div class="last-head"><b>Last session</b> · ' + dateLabel(last.date) + '</div>';
+        for (let i = 0; i < last.sets.length; i++) {
+            html += '<div class="last-set"><span class="muted">Set ' + (i + 1) + '</span>'
+                 +  '<span>' + setText(last.sets[i], item.kind) + '</span></div>';
+        }
 
-    return '<div class="history extra">' + html + '</div>';
+        const earlier = history.slice(0, -1).slice(-(HISTORY_COUNT - 1));
+        if (earlier.length > 0) {
+            html += '<div class="last-head earlier"><b>Earlier</b></div>';
+        }
+        for (const past of earlier.reverse()) {
+            html += '<div class="last-earlier"><b>' + dateLabel(past.date) + '</b> '
+                 +  past.sets.map(function (set) {
+                        return setText(set, item.kind);
+                    }).join(' · ')
+                 +  '</div>';
+        }
+    }
+    html += '</div>';
+
+    return html;
 }
 
 // Ô tuỳ chọn, mở ra khi bấm vào tên bài
@@ -462,7 +486,7 @@ function sessionExerciseHtml(session, item) {
     return '<div class="drag-block exercise" data-key="' + item.id + '">'
          +     rows
          +     panel
-         +     historyHtml(session, item)
+         +     historyHtml(session, item, ids)
          + '</div>';
 }
 
@@ -542,6 +566,11 @@ function handleSessionClick(button) {
     }
     if (action === 'toggle-chart') {
         chartItemId = (chartItemId === itemId) ? null : itemId;
+        renderSession();
+        return;
+    }
+    if (action === 'toggle-last') {
+        openLastIds[itemId] = openLastIds[itemId] !== true;
         renderSession();
         return;
     }

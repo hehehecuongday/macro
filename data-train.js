@@ -48,9 +48,9 @@ const EXERCISE_KINDS = {
     time:   'Timed (seconds)'
 };
 
-// Mọi bài đều tập trong khoảng 6 - 8 reps (bài tính giây thì không có mục tiêu rep)
-const DEFAULT_REP_MIN = 6;
-const DEFAULT_REP_MAX = 8;
+// Mọi bài đều tập trong khoảng 4 - 10 reps (bài tính giây thì không có mục tiêu rep)
+const DEFAULT_REP_MIN = 4;
+const DEFAULT_REP_MAX = 10;
 
 function defaultReps(kind) {
     if (kind === 'time') {

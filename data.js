@@ -131,7 +131,33 @@ const DEFAULT_FOODS = [
     { id: 'banhcuon',      group: 'mon',     name: 'Banh cuon (Bánh cuốn)',                 unit: 'suất', gramsPerUnit: 100,  p: 15,    f: 10,    c: 55   },
     { id: 'banhmithit',    group: 'mon',     name: 'Banh mi with meat (Bánh mì thịt)',      unit: 'ổ',    gramsPerUnit: 100,  p: 18,    f: 15,    c: 50   },
     { id: 'banhmitrung',   group: 'mon',     name: 'Banh mi with egg (Bánh mì trứng)',      unit: 'ổ',    gramsPerUnit: 100,  p: 15,    f: 14,    c: 48   },
-    { id: 'banhbao',       group: 'mon',     name: 'Steamed bun (Bánh bao)',                unit: 'cái',  gramsPerUnit: 100,  p: 12,    f: 9,     c: 48   }
+    { id: 'banhbao',       group: 'mon',     name: 'Steamed bun (Bánh bao)',                unit: 'cái',  gramsPerUnit: 100,  p: 12,    f: 9,     c: 48   },
+
+    // ----- Món đặc trưng Hà Nội (1 tô / suất / cái, số liệu ước lượng) -----
+    { id: 'bunthang', group: 'mon', name: 'Bun thang (Bún thang)', unit: 'tô', gramsPerUnit: 100, p: 22, f: 9, c: 55 },
+    { id: 'bunoc', group: 'mon', name: 'Snail noodle soup (Bún ốc)', unit: 'tô', gramsPerUnit: 100, p: 18, f: 12, c: 55 },
+    { id: 'bunchacahn', group: 'mon', name: 'Fish cake noodles (Bún chả cá)', unit: 'tô', gramsPerUnit: 100, p: 22, f: 10, c: 60 },
+    { id: 'bunnemran', group: 'mon', name: 'Bun nem ran (Bún nem rán)', unit: 'suất', gramsPerUnit: 100, p: 18, f: 18, c: 65 },
+    { id: 'bunbonambo', group: 'mon', name: 'Bun bo Nam Bo (Bún bò Nam Bộ)', unit: 'tô', gramsPerUnit: 100, p: 25, f: 18, c: 60 },
+    { id: 'miwanthan', group: 'mon', name: 'Wonton noodle soup (Mì vằn thắn)', unit: 'tô', gramsPerUnit: 100, p: 22, f: 12, c: 62 },
+    { id: 'phocuon', group: 'mon', name: 'Pho cuon (Phở cuốn)', unit: 'suất', gramsPerUnit: 100, p: 14, f: 8, c: 50 },
+    { id: 'phochienphong', group: 'mon', name: 'Fried puffy pho (Phở chiên phồng)', unit: 'suất', gramsPerUnit: 100, p: 18, f: 22, c: 60 },
+    { id: 'phoxao', group: 'mon', name: 'Stir-fried pho (Phở xào bò)', unit: 'suất', gramsPerUnit: 100, p: 24, f: 20, c: 70 },
+    { id: 'banhcuoncha', group: 'mon', name: 'Banh cuon with pork roll (Bánh cuốn chả)', unit: 'suất', gramsPerUnit: 100, p: 20, f: 14, c: 55 },
+    { id: 'chacalavong', group: 'mon', name: 'Cha ca La Vong (Chả cá Lã Vọng)', unit: 'suất', gramsPerUnit: 100, p: 30, f: 30, c: 40 },
+    { id: 'nemran', group: 'mon', name: 'Fried spring roll (Nem rán)', unit: 'cái', gramsPerUnit: 100, p: 3.5, f: 7, c: 8 },
+    { id: 'banhtom', group: 'mon', name: 'Banh tom Ho Tay (Bánh tôm Hồ Tây)', unit: 'cái', gramsPerUnit: 100, p: 4, f: 10, c: 12 },
+    { id: 'banhgio', group: 'mon', name: 'Banh gio (Bánh giò)', unit: 'cái', gramsPerUnit: 100, p: 8, f: 9, c: 35 },
+    { id: 'banhday', group: 'mon', name: 'Banh day with pork roll (Bánh giầy giò)', unit: 'suất', gramsPerUnit: 100, p: 14, f: 12, c: 55 },
+    { id: 'banhduc', group: 'mon', name: 'Hot banh duc (Bánh đúc nóng)', unit: 'suất', gramsPerUnit: 100, p: 8, f: 8, c: 45 },
+    { id: 'banhkhuc', group: 'mon', name: 'Banh khuc (Bánh khúc)', unit: 'cái', gramsPerUnit: 100, p: 6, f: 7, c: 32 },
+    { id: 'chaosuon', group: 'mon', name: 'Pork rib congee (Cháo sườn)', unit: 'tô', gramsPerUnit: 100, p: 18, f: 9, c: 50 },
+    { id: 'comrangduabo', group: 'mon', name: 'Beef fried rice with pickles (Cơm rang dưa bò)', unit: 'suất', gramsPerUnit: 100, p: 28, f: 22, c: 78 },
+    { id: 'nombokho', group: 'mon', name: 'Dried beef papaya salad (Nộm bò khô)', unit: 'suất', gramsPerUnit: 100, p: 14, f: 9, c: 28 },
+    { id: 'banhmipate', group: 'mon', name: 'Banh mi with pate (Bánh mì pate)', unit: 'ổ', gramsPerUnit: 100, p: 12, f: 16, c: 48 },
+    { id: 'suachuanepcam', group: 'mon', name: 'Black sticky rice yogurt (Sữa chua nếp cẩm)', unit: 'hộp', gramsPerUnit: 100, p: 5, f: 4, c: 38 },
+    { id: 'giolua', group: 'dam', name: 'Vietnamese pork roll (Giò lụa)', unit: 'g', gramsPerUnit: 1, p: 17, f: 12, c: 1 },
+    { id: 'chaque', group: 'dam', name: 'Cinnamon pork roll (Chả quế)', unit: 'g', gramsPerUnit: 1, p: 16, f: 14, c: 3 }
 ];
 
 // Tên nhóm món, theo thứ tự hiển thị

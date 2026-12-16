@@ -57,7 +57,7 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 
 - Tab Tập hiện danh sách buổi. Bấm **Tập** để mở bảng ghi, **Sửa** để sửa buổi mẫu.
 - Giao diện tiếng Anh (chữ lưu trong dữ liệu cũ như loại cardio vẫn giữ nguyên). Tên món có kèm tiếng Việt trong ngoặc để tìm bằng tiếng Việt. Thanh tab dưới có icon (SVG trong `index.html`).
-- Giao diện sáng, hiện đại: nền xám xanh nhạt, thẻ trắng bo góc, màu nhấn tím chàm (`--accent` đầu `style.css`), nút chính nền tím chữ trắng đậm. Số **reps** và **RIR** đổi màu khi gõ: xanh lá là đúng vùng (reps 6–8, RIR 0–2),
+- Giao diện sáng, hiện đại: nền xám xanh nhạt, thẻ trắng bo góc, màu nhấn tím chàm (`--accent` đầu `style.css`), nút chính nền tím chữ trắng đậm. Số **reps** và **RIR** đổi màu khi gõ: xanh lá là đúng vùng (reps 4–10, RIR 0–2),
   xanh dương là dư sức (reps trên 8, RIR từ 3), đỏ là quá nặng (reps dưới 6).
   Đổi ngưỡng RIR ở `RIR_GOOD_MAX`, file `data-train.js`; đổi màu ở `--tone-good`, `--tone-high`, `--tone-low`, file `style.css`.
 - Mục tiêu của mọi bài là **6 – 8 reps** (hiện dưới tên bài). Muốn đổi cho 1 bài thì sửa trong buổi mẫu.
@@ -83,3 +83,8 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 - Có buổi đang tập dở mà hơn 5 phút không chạm vào app (hằng số `IDLE_LIMIT_MS` trong `train-timer.js`) thì hiện banner nhắc và phát 2 tiếng bíp. Mở lại app sau hơn 5 phút cũng hiện banner. Chỉ nhắc, không đổi giờ.
 - Giới hạn: web app không có server nên không bắn được thông báo khi app đã đóng. Banner chỉ hiện khi bạn mở app.
 
+
+## Cập nhật 16/12
+- Mỗi bài trong buổi tập có nút **Last time**: bấm để xem lần tập trước của bài đó (từng set: kg × reps, RIR; bài từng bên có Right/Left), kèm 2 lần gần hơn bên dưới. Bấm lại để đóng.
+- Khoảng rep mục tiêu mới là **4–10** (màu reps xanh lá trong 4–10). Buổi mẫu và buổi đang tập dở còn 6–8 được đổi sang 4–10 một lần; bài bạn đã tự sửa sang số khác và các buổi đã xong giữ nguyên.
+- Thêm món Hà Nội: bún thang, bún ốc, bún chả cá, bún nem rán, bún bò Nam Bộ, mì vằn thắn, phở cuốn, phở chiên phồng, phở xào bò, bánh cuốn chả, chả cá Lã Vọng, nem rán, bánh tôm Hồ Tây, bánh giò, bánh giầy giò, bánh đúc nóng, bánh khúc, cháo sườn, cơm rang dưa bò, nộm bò khô, bánh mì pate, sữa chua nếp cẩm, giò lụa, chả quế (số liệu ước lượng, sửa được trong tab Food).

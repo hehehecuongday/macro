@@ -66,6 +66,7 @@ function upgradeDb(data) {
     addUpperWorkout(data);
     addLowerWorkout(data);
     setDefaultRepTargets(data);
+    changeRepRangeTo4to10(data);
     markUniExercises(data);
     renameTransverseRow(data);
     renameFoodsToEnglish(data);
@@ -181,7 +182,7 @@ function addLowerWorkout(data) {
     createWorkout(data, LOWER_WORKOUT);
 }
 
-// Đặt mục tiêu 6 - 8 reps cho mọi bài trong các buổi mẫu có sẵn, đúng 1 lần.
+// Đặt mục tiêu 4 - 10 reps cho mọi bài trong các buổi mẫu có sẵn, đúng 1 lần.
 // Sau đó bạn sửa lại trong buổi mẫu thì app giữ số bạn sửa.
 function setDefaultRepTargets(data) {
     if (data.seededReps) {
@@ -196,6 +197,35 @@ function setDefaultRepTargets(data) {
             });
             if (exercise) {
                 Object.assign(item, defaultReps(exercise.kind));
+            }
+        }
+    }
+}
+
+// Khoảng rep cũ là 6 - 8, đổi sang 4 - 10, đúng 1 lần.
+// Chỉ đổi những bài còn đúng 6 - 8 (bài bạn đã tự sửa sang số khác thì giữ nguyên).
+// Áp dụng cho buổi mẫu và buổi đang tập dở. Buổi đã xong giữ nguyên để lịch sử không đổi.
+function changeRepRangeTo4to10(data) {
+    if (data.seededRep4to10) {
+        return;
+    }
+    data.seededRep4to10 = true;
+
+    function fix(item) {
+        if (item.repMin === 6 && item.repMax === 8) {
+            item.repMin = 4;
+            item.repMax = 10;
+        }
+    }
+
+    for (const workout of data.workouts) {
+        workout.items.forEach(fix);
+    }
+
+    for (const date in data.days) {
+        for (const session of data.days[date].sessions || []) {
+            if (session.done === false) {
+                session.exercises.forEach(fix);
             }
         }
     }
