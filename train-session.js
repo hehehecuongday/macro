@@ -391,13 +391,68 @@ function sideRowHtml(item, index, ids, side, repsField, rirField) {
          + '</div>';
 }
 
+// Ảnh động tác minh hoạ của 1 bài (2 khung tự đổi qua lại). Bài đã đổi tên so với tên gốc thì không có.
+function moveInfoFor(item) {
+    const key = MOVE_NAMES[itemName(item)];
+    return key ? { name: key, info: MOVE_INFO[key] } : null;
+}
+
+// Ảnh động tác: có file anim thì dùng 1 ảnh động, không thì 2 ảnh đổi qua lại
+function moveImagesHtml(info) {
+    if (info.anim) {
+        return '<img class="mv-anim" src="' + info.anim + '" alt="" loading="lazy">';
+    }
+    return '<img class="mv-a" src="' + info.files[0] + '" alt="" loading="lazy">'
+         + '<img class="mv-b" src="' + info.files[1] + '" alt="" loading="lazy">';
+}
+
+function moveThumbHtml(item) {
+    const move = moveInfoFor(item);
+    if (!move) {
+        return '';
+    }
+    return '<button class="move-thumb" data-action="show-move" data-move="' + escapeHtml(move.name) + '" aria-label="Show movement">'
+         +     moveImagesHtml(move.info)
+         + '</button>';
+}
+
+// Cửa sổ xem động tác lớn: ảnh đổi qua lại, cơ chính và các bước
+function showMove(name) {
+    const info = MOVE_INFO[name];
+    if (!info) {
+        return;
+    }
+    let steps = '';
+    for (const step of info.steps) {
+        steps += '<li>' + escapeHtml(step) + '</li>';
+    }
+    const box = document.createElement('div');
+    box.className = 'move-modal';
+    box.innerHTML = '<div class="move-card">'
+        +     '<div class="move-big">'
+        +         moveImagesHtml(info)
+        +     '</div>'
+        +     '<h3>' + escapeHtml(name) + '</h3>'
+        +     '<p class="muted">Reference movement (the closest standard exercise). Muscles: ' + escapeHtml(info.muscles.join(', ')) + '</p>'
+        +     '<ol>' + steps + '</ol>'
+        +     '<button class="small">Close</button>'
+        + '</div>';
+    box.addEventListener('click', function (event) {
+        if (event.target === box || event.target.tagName === 'BUTTON') {
+            box.remove();
+        }
+    });
+    document.body.appendChild(box);
+}
+
 // Mục tiêu rep + nút "Last time". Bấm nút thì mở khung xem lần tập trước của bài này
 // (từng set), kèm vài lần gần hơn bên dưới.
 function historyHtml(session, item, ids) {
     const history = pastHistory(item.exId, item.kind, session.id);
     const isOpen  = openLastIds[item.id] === true;
     let html      = '<div class="history-bar extra">'
-                  +     '<span class="muted">' + targetText(item) + '</span>'
+                  +     moveThumbHtml(item)
+                  +     '<span class="muted bar-text">' + targetText(item) + '</span>'
                   +     '<button class="small last-btn' + (isOpen ? ' active' : '') + '" data-action="toggle-last" ' + ids + '>'
                   +         'Last time ' + (isOpen ? '▴' : '▾')
                   +     '</button>'
@@ -567,6 +622,10 @@ function handleSessionClick(button) {
     if (action === 'toggle-chart') {
         chartItemId = (chartItemId === itemId) ? null : itemId;
         renderSession();
+        return;
+    }
+    if (action === 'show-move') {
+        showMove(button.dataset.move);
         return;
     }
     if (action === 'toggle-last') {
