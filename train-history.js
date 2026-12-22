@@ -35,6 +35,59 @@ function isFilled(set, kind, uni) {
     return set.kg !== null && hasReps;
 }
 
+// Số set 1 bài đã tập trong 1 buổi: chỉ đếm set đã ghi đủ số liệu.
+// Bài từng bên (uni) thì mỗi bên có reps tính là 1 set.
+function filledSetCount(item) {
+    let count = 0;
+
+    for (const set of item.sets) {
+        if (!isFilled(set, item.kind, isUni(item))) {
+            continue;
+        }
+        if (isUni(item)) {
+            count += (set.reps > 0 ? 1 : 0) + (set.repsL > 0 ? 1 : 0);
+        }
+        else {
+            count += 1;
+        }
+    }
+    return count;
+}
+
+// Số bài và số set đã tập của 1 buổi: { exercises, sets }
+function sessionStats(session) {
+    const stats = { exercises: 0, sets: 0 };
+
+    for (const item of session.exercises) {
+        const count = filledSetCount(item);
+        if (count > 0) {
+            stats.exercises += 1;
+            stats.sets      += count;
+        }
+    }
+    return stats;
+}
+
+// Số bài và số set dự định của 1 buổi mẫu. Bài từng bên: mỗi set tính 2 (phải + trái).
+function templateStats(workout) {
+    const stats = { exercises: workout.items.length, sets: 0 };
+
+    for (const item of workout.items) {
+        const exercise = findExercise(item.exId);
+        let sides      = 1;
+        if (exercise && exercise.uni && exercise.kind !== 'time') {
+            sides = 2;
+        }
+        stats.sets += item.sets * sides;
+    }
+    return stats;
+}
+
+// '9 exercises · 11 sets'
+function statsText(stats) {
+    return stats.exercises + ' exercises · ' + stats.sets + ' sets';
+}
+
 // Các bên đã tập của 1 set: [{ side, reps, rir }]. Bài thường thì side = ''.
 function sidesOf(set) {
     if (!set.uni) {

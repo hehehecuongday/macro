@@ -1,4 +1,4 @@
-/* ---------- Font Be Vietnam Pro, đóng kèm app (giấy phép: font-license.txt) ---------- */
+/* ---------- Font Be Vietnam Pro (nội dung) và Rajdhani (tiêu đề, số lớn), đóng kèm app (giấy phép: font-license.txt, font-license-rajdhani.txt) ---------- */
 
 @font-face {
     font-family:   'Be Vietnam Pro';
@@ -48,25 +48,46 @@
     unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
 }
 
-:root {
-    color-scheme: light;
-    accent-color: #4f46e5;
+@font-face {
+    font-family:   'Rajdhani';
+    font-weight:   600;
+    font-display:  swap;
+    src:           url('rajdhani-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 
-    --bg:          #f4f6fb;
-    --card:        #ffffff;
-    --text:        #0f172a;
-    --muted:       #64748b;
-    --line:        #e2e8f0;
-    --field:       #f1f5f9;
-    --accent:      #4f46e5;
-    --accent-soft: #eef2ff;
-    --danger:      #dc2626;
-    --danger-soft: #fee2e2;
+@font-face {
+    font-family:   'Rajdhani';
+    font-weight:   700;
+    font-display:  swap;
+    src:           url('rajdhani-latin-700-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+    color-scheme: dark;
+    accent-color: #d22d31;
+
+    /* Màu lấy cảm hứng từ trang Mr. Olympia: nền xám than, đỏ crimson */
+    --bg:          #1c1c1c;
+    --card:        #282828;
+    --card-hover:  #333333;
+    --text:        #f4f4f4;
+    --muted:       #a3a3a3;
+    --line:        #3d3d3d;
+    --field:       #333333;
+    --accent:      #d22d31;
+    --accent-text: #ff6b6f;
+    --accent-soft: rgba(210, 45, 49, 0.18);
+    --danger:      #ff9a9a;
+    --danger-soft: rgba(255, 255, 255, 0.07);
 
     /* Màu của reps và RIR: đúng vùng / dư sức / quá nặng */
-    --tone-good: #16a34a;
-    --tone-high: #0284c7;
-    --tone-low:  #dc2626;
+    --tone-good: #4ade80;
+    --tone-high: #38bdf8;
+    --tone-low:  #ff6b6b;
+
+    --head-font: 'Rajdhani', 'Be Vietnam Pro', -apple-system, system-ui, sans-serif;
 }
 
 * {
@@ -92,7 +113,8 @@ header {
     display:    flex;
     gap:        8px;
     padding:    calc(env(safe-area-inset-top) + 8px) 12px 8px;
-    background: rgba(244, 246, 251, 0.92);
+    background: rgba(28, 28, 28, 0.94);
+    border-bottom: 2px solid var(--accent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -119,7 +141,8 @@ main {
     padding:       16px;
     background:    var(--card);
     border-radius: 20px;
-    box-shadow:    0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.06);
+    border:        1px solid var(--line);
+    box-shadow:    0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 h2 {
@@ -133,7 +156,7 @@ h3 {
     margin:      14px 0 4px;
     font-size:   14px;
     font-weight: 700;
-    color:       var(--accent);
+    color:       var(--accent-text);
 }
 
 summary {
@@ -166,15 +189,15 @@ input:focus,
 select:focus {
     outline:      none;
     border-color: var(--accent);
-    background:   #ffffff;
-    box-shadow:   0 0 0 3px rgba(79, 70, 229, 0.18);
+    background:   var(--card-hover);
+    box-shadow:   0 0 0 3px rgba(210, 45, 49, 0.35);
 }
 
 /* Nút thường: nền tím nhạt, chữ tím đậm */
 button {
     border-color: transparent;
     background:   var(--accent-soft);
-    color:        var(--accent);
+    color:        var(--accent-text);
     font-weight:  600;
 }
 
@@ -195,7 +218,7 @@ button.primary {
     border-color: var(--accent);
     color:        #ffffff;
     font-weight:  700;
-    box-shadow:   0 4px 14px rgba(79, 70, 229, 0.35);
+    box-shadow:   0 4px 14px rgba(210, 45, 49, 0.4);
 }
 
 button.small {
@@ -238,7 +261,7 @@ button.active {
 .big {
     font-size:   38px;
     font-weight: 700;
-    color:       var(--accent);
+    color:       var(--accent-text);
 }
 
 .big small {
@@ -362,12 +385,12 @@ nav {
     display:    flex;
     gap:        2px;
     padding:    6px;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(40, 40, 40, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border:     1px solid rgba(15, 23, 42, 0.06);
+    border:     1px solid var(--line);
     border-radius: 26px;
-    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.16);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
 }
 
 nav button {
@@ -402,7 +425,7 @@ nav button span {
 nav button.active {
     background:  var(--accent);
     color:       #ffffff;
-    box-shadow:  0 4px 12px rgba(79, 70, 229, 0.35);
+    box-shadow:  0 4px 12px rgba(210, 45, 49, 0.45);
 }
 
 #toast {
@@ -517,8 +540,8 @@ nav button.active {
 }
 
 .last-btn.active {
-    background: #e0e7ff;
-    color:      var(--accent);
+    background: var(--accent-soft);
+    color:      var(--accent-text);
 }
 
 .last-card {
@@ -573,7 +596,7 @@ nav button.active {
 }
 
 .suggest .create {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .grow {
@@ -614,7 +637,7 @@ button.small.go {
     border-color: var(--accent);
     color:        #ffffff;
     font-weight:  700;
-    box-shadow:   0 3px 10px rgba(79, 70, 229, 0.3);
+    box-shadow:   0 3px 10px rgba(210, 45, 49, 0.4);
 }
 
 button.back {
@@ -709,7 +732,8 @@ svg .bar-column.left {
     margin:                0 0 8px;
     font-size:             34px;
     font-weight:           700;
-    color:                 var(--accent);
+    font-family:           var(--head-font);
+    color:                 var(--accent-text);
     font-variant-numeric:  tabular-nums;
 }
 
@@ -728,7 +752,7 @@ svg .bar-column.left {
     background:    var(--accent);
     color:         #ffffff;
     border-radius: 18px;
-    box-shadow:    0 10px 30px rgba(79, 70, 229, 0.45);
+    box-shadow:    0 10px 30px rgba(210, 45, 49, 0.5);
 }
 
 .idle-banner[hidden] {
@@ -793,7 +817,7 @@ svg .bar-column.left {
     align-items:     center;
     justify-content: center;
     padding:         16px;
-    background:      rgba(15, 23, 42, 0.55);
+    background:      rgba(0, 0, 0, 0.75);
 }
 
 .move-card {
@@ -802,7 +826,7 @@ svg .bar-column.left {
     max-height:    90vh;
     overflow:      auto;
     padding:       14px;
-    background:    #fff;
+    background:    var(--card);
     border-radius: 18px;
 }
 
@@ -818,3 +842,61 @@ svg .bar-column.left {
 .move-card h3 { margin: 12px 0 4px; }
 .move-card ol { margin: 8px 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .bar-text { white-space: nowrap; }
+
+
+/* ---------- Gợi ý món (tab Hôm nay) ---------- */
+
+.suggest-title {
+    margin-top:  14px;
+    font-weight: 600;
+}
+
+.suggest-buttons {
+    display:    flex;
+    gap:        8px;
+    margin-top: 12px;
+}
+
+.suggest-buttons button {
+    flex: 1;
+}
+
+
+/* ---------- Kiểu chữ Mr. Olympia: tiêu đề, số lớn, nút chính IN HOA font Rajdhani ---------- */
+
+h2,
+h3,
+summary,
+.big,
+button.primary,
+button.small.go,
+nav button,
+.suggest-title {
+    font-family:    var(--head-font);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+h2            { font-size: 24px; }
+h3            { font-size: 17px; }
+summary       { font-size: 19px; }
+.big          { font-size: 46px; letter-spacing: 0; }
+.big small    { font-family: 'Be Vietnam Pro', sans-serif; text-transform: none; letter-spacing: 0; }
+button.primary,
+button.small.go { font-size: 18px; }
+button.small.go { font-size: 16px; }
+nav button    { font-size: 13px; }
+.suggest-title { font-size: 19px; color: var(--accent-text); }
+
+#today-suggest > b:first-child {
+    font-family:    var(--head-font);
+    font-size:      21px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.suggest-title .muted {
+    font-family:    'Be Vietnam Pro', sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+}

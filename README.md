@@ -28,6 +28,7 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `data-train.js` | Loại cardio, danh sách bài tập có sẵn |
 | `store.js` | Lưu dữ liệu, tính macro, hàm dùng chung |
 | `tab-today.js` | Tab Hôm nay, mục tiêu, sao lưu |
+| `suggest.js` | Gợi ý món ở tab Hôm nay (thực đơn chuẩn, lấp phần macro còn thiếu) |
 | `tab-food.js` | Tab Ăn |
 | `tab-activity.js` | Tab Vận động |
 | `tab-weight.js` | Tab Cân nặng |
@@ -39,11 +40,12 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `app.js` | Khởi động, chuyển tab, chuyển ngày |
 | `index.html`, `style.css` | Giao diện |
 | `be-vietnam-pro-*.woff2`, `font-license.txt` | Font chữ Be Vietnam Pro (có dấu tiếng Việt) và giấy phép (SIL OFL) |
+| `rajdhani-*.woff2`, `font-license-rajdhani.txt` | Font Rajdhani cho tiêu đề, số lớn, nút chính (chỉ có chữ Latin, tiếng Việt có dấu tự rơi về Be Vietnam Pro) |
 | `sw.js`, `manifest.webmanifest`, icon | Cài app và chạy offline |
 
 Lưu ý: món hay bài tập **mới** thêm vào file (id chưa từng có) sẽ tự xuất hiện trong app.
 Món, bài tập đã có trong app thì sửa ngay trong app, sửa trong file không đổi.
-`DAILY_MENU`, `SWAP_GROUPS` và `CARDIO_TYPES` thì sửa trong file là có tác dụng.
+`DAILY_MENU`, `DAILY_MENU_KHOAI`, `SUGGEST_*`, `SWAP_GROUPS` và `CARDIO_TYPES` thì sửa trong file là có tác dụng.
 
 ## Số liệu dinh dưỡng
 
@@ -89,3 +91,16 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 - Khoảng rep mục tiêu mới là **4–10** (màu reps xanh lá trong 4–10). Buổi mẫu và buổi đang tập dở còn 6–8 được đổi sang 4–10 một lần; bài bạn đã tự sửa sang số khác và các buổi đã xong giữ nguyên.
 - Thêm món Hà Nội: bún thang, bún ốc, bún chả cá, bún nem rán, bún bò Nam Bộ, mì vằn thắn, phở cuốn, phở chiên phồng, phở xào bò, bánh cuốn chả, chả cá Lã Vọng, nem rán, bánh tôm Hồ Tây, bánh giò, bánh giầy giò, bánh đúc nóng, bánh khúc, cháo sườn, cơm rang dưa bò, nộm bò khô, bánh mì pate, sữa chua nếp cẩm, giò lụa, chả quế (số liệu ước lượng, sửa được trong tab Food).
 - **Ảnh động tác**: bài có tên gốc trong app (hoặc tương đương rõ ràng) hiện ảnh nhỏ chuyển động (ảnh động nội suy; vài bài chuyển động lớn chỉ đổi qua lại 2 khung) cạnh dòng Target. Bấm vào để xem ảnh lớn, cơ chính và các bước. Bài đã đổi tên thì không hiện. Ảnh nằm trong thư mục `moves/`, lấy từ free-exercise-db (public domain), đã nén nhỏ. File `data-moves.js` ghép tên bài với ảnh.
+
+## Cập nhật 22/12
+- **Macro mặc định mới**: 130P / 50F / 197C ≈ 1.760 kcal (cho ngày đi khoảng 10k bước). Ai còn đúng mức cũ 130/46/168 thì app tự đổi 1 lần; ai đã tự sửa số khác thì giữ nguyên.
+- **Thực đơn hằng ngày** (`DAILY_MENU`) đổi theo macro mới: gạo 160 g (sống), ức gà 350 g, rau 300 g, trứng vịt 3, chuối 2, sữa chua 2, dầu ăn 5 g ≈ 133P / 49F / 196C. Có bản dùng khoai lang 635 g thay gạo (`DAILY_MENU_KHOAI`).
+- **Gợi ý món** ở tab Hôm nay: hôm đó chưa ghi món nào thì hiện thực đơn chuẩn (nút thêm cả ngày bằng gạo hoặc khoai lang). Đã ăn dở hoặc ăn ngoài thì hiện các món lấp phần còn thiếu, ưu tiên đạm, rồi carb, rồi béo; món đạm quá béo bị ẩn khi béo gần hết. Danh sách món gợi ý sửa ở `SUGGEST_PROTEIN`, `SUGGEST_CARB`, `SUGGEST_FAT` trong `data.js`.
+- **Lịch sử tập** hiện thêm số bài và số set (`52 min · 9 exercises · 11 sets`). Danh sách buổi mẫu hiện số bài và số set dự định. Chỉ đếm set đã ghi đủ số liệu; bài từng bên (uni) mỗi bên tính 1 set. Dòng Lifting ở tab Hôm nay cũng đếm theo cách này.
+
+## Giao diện kiểu Mr. Olympia (22/12)
+- Nền xám than, thẻ xám đậm, màu nhấn đỏ crimson (`#d22d31`), chữ đỏ sáng `#ff6b6f` cho chữ nhỏ trên nền tối.
+- Tiêu đề, số lớn, nút chính và thanh tab dưới dùng font **Rajdhani IN HOA**; nội dung vẫn là Be Vietnam Pro.
+- Chỉ lấy màu và kiểu chữ. Không dùng logo, ảnh hay thương hiệu của Mr. Olympia.
+- Đổi màu ở khối `:root` trong `style.css`. Icon app đã vẽ lại nền tối, thanh đỏ (iPhone phải xoá icon cũ rồi thêm lại mới đổi icon).
+

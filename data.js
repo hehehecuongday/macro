@@ -181,15 +181,35 @@ const V1_FOOD_IDS = [
     'trungvit', 'trungga', 'suachua', 'suatuoi', 'chuoi', 'rauxanh', 'dauan'
 ];
 
-// Thực đơn hằng ngày (nút "Thêm thực đơn hằng ngày")
+// Thực đơn hằng ngày (nút "Thêm thực đơn hằng ngày"), khoảng 133P / 49F / 196C ≈ 1.760 kcal.
+// Dầu ăn 5 g là dầu để nấu. Gạo tính theo gram GẠO SỐNG.
 const DAILY_MENU = [
-    { foodId: 'gao',      amount: 126 },
-    { foodId: 'ucga',     amount: 360 },
+    { foodId: 'gao',      amount: 160 },
+    { foodId: 'ucga',     amount: 350 },
     { foodId: 'rauxanh',  amount: 300 },
     { foodId: 'trungvit', amount: 3   },
     { foodId: 'chuoi',    amount: 2   },
-    { foodId: 'suachua',  amount: 2   }
+    { foodId: 'suachua',  amount: 2   },
+    { foodId: 'dauan',    amount: 5   }
 ];
+
+// Cùng thực đơn đó nhưng thay gạo bằng khoai lang (160 g gạo = 635 g khoai, đúng tỉ lệ nhóm đổi món bên dưới)
+const DAILY_MENU_KHOAI = [
+    { foodId: 'khoailang', amount: 635 },
+    { foodId: 'ucga',      amount: 350 },
+    { foodId: 'rauxanh',   amount: 300 },
+    { foodId: 'trungvit',  amount: 3   },
+    { foodId: 'chuoi',     amount: 2   },
+    { foodId: 'suachua',   amount: 2   },
+    { foodId: 'dauan',     amount: 5   }
+];
+
+// Món gợi ý khi đã ăn dở (tab Hôm nay). Thứ tự = thứ tự ưu tiên hiển thị.
+// Mỗi nhóm chỉ dùng để lấp phần còn thiếu của 1 macro: đạm, rồi carb, rồi béo.
+const SUGGEST_PROTEIN = ['ucga', 'cangu', 'tom', 'rophi', 'muc', 'bonac', 'heonac', 'trungga', 'trungvit', 'suachua'];
+const SUGGEST_CARB    = ['khoailang', 'gao', 'chuoi', 'yenmach', 'khoaitay'];
+const SUGGEST_FAT     = ['trungvit', 'trungga', 'cahoi', 'dauan'];
+const SUGGEST_VEG     = 'rauxanh';
 
 // Các nhóm đổi món. Số là lượng gram tương đương nhau trong cùng nhóm.
 // Ví dụ: 126 g gạo = 500 g khoai lang.
@@ -224,11 +244,14 @@ const MEAL_NAMES = {
 
 const DEFAULT_SETTINGS = {
     targetP:    130,
-    targetF:    46,
-    targetC:    168,
+    targetF:    50,
+    targetC:    197,    // ≈ 1.760 kcal
     stepGoal:   0,      // 0 = chưa đặt
     weightGoal: 0       // 0 = chưa đặt
 };
+
+// Macro mặc định của bản cũ (≈ 1.610 kcal). Ai còn đúng 3 số này thì tự đổi sang mức mới, ai đã tự sửa thì giữ nguyên.
+const OLD_TARGETS = { targetP: 130, targetF: 46, targetC: 168 };
 
 // Tên tiếng Việt cũ của các món có sẵn: dùng để đổi sang tên tiếng Anh cho dữ liệu cũ (chỉ đổi khi chưa tự sửa tên)
 const OLD_FOOD_NAMES = {

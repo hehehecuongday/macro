@@ -80,7 +80,7 @@ function renderToday() {
     if (sessions.length > 0) {
         trainText = sessions.map(function (session) {
             const count = countSets(session);
-            let note    = count.filled + ' set';
+            let note    = sessionStats(session).sets + ' set';
             if (!isDone(session)) {
                 note = 'in progress, ' + count.filled + '/' + count.total + ' sets logged';
             }
@@ -93,6 +93,8 @@ function renderToday() {
         + '<div class="line"><span>Steps</span><b>'    + stepText   + '</b></div>'
         + '<div class="line"><span>Cardio</span><b>'   + cardioText + '</b></div>'
         + '<div class="line"><span>Lifting</span><b>'   + trainText  + '</b></div>';
+
+    renderSuggest();
 
     // Mục tiêu
     setInput('target-p', settings.targetP);
@@ -180,6 +182,7 @@ function importBackup(file) {
 }
 
 function setupToday() {
+    setupSuggest();
     byId('target-save').addEventListener('click', saveTargets);
     byId('backup-export').addEventListener('click', exportBackup);
 

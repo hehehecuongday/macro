@@ -70,6 +70,27 @@ function upgradeDb(data) {
     markUniExercises(data);
     renameTransverseRow(data);
     renameFoodsToEnglish(data);
+    updateTargets(data);
+}
+
+// Đổi macro mặc định cũ (130/46/168) sang mức mới, đúng 1 lần.
+// Chỉ đổi khi cả 3 số còn đúng mức cũ. Đã tự sửa số nào thì giữ nguyên cả bộ.
+function updateTargets(data) {
+    if (data.seededTargets2) {
+        return;
+    }
+    data.seededTargets2 = true;
+
+    const settings = data.settings;
+    const isOld    = settings.targetP === OLD_TARGETS.targetP
+                  && settings.targetF === OLD_TARGETS.targetF
+                  && settings.targetC === OLD_TARGETS.targetC;
+
+    if (isOld) {
+        settings.targetP = DEFAULT_SETTINGS.targetP;
+        settings.targetF = DEFAULT_SETTINGS.targetF;
+        settings.targetC = DEFAULT_SETTINGS.targetC;
+    }
 }
 
 // Đổi tên tiếng Việt cũ của các món có sẵn sang tên tiếng Anh, đúng 1 lần.

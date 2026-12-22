@@ -159,7 +159,7 @@ function renderWorkoutList() {
     let html = '';
 
     for (const workout of db.workouts) {
-        html += workoutRowHtml(workout.id, workout.name, workout.items.length + ' exercises', true);
+        html += workoutRowHtml(workout.id, workout.name, statsText(templateStats(workout)), true);
     }
     html += workoutRowHtml('', 'Empty workout', 'add exercises yourself', false);
 
@@ -171,13 +171,15 @@ function renderWorkoutList() {
     note.textContent = 'Start will log to ' + dateLabel(currentDate) + '.';
 }
 
-// " · 52 min" sau tên buổi (buổi cũ không có mốc giờ thì để trống)
+// " · 52 min · 9 exercises · 11 sets" sau tên buổi (buổi cũ không có mốc giờ thì bỏ phần giờ)
 function durationNote(session) {
-    const ms = sessionDuration(session);
-    if (ms === 0) {
-        return '';
+    const ms   = sessionDuration(session);
+    let parts  = statsText(sessionStats(session));
+
+    if (ms !== 0) {
+        parts = durationText(ms) + ' · ' + parts;
     }
-    return ' <span class="muted">· ' + durationText(ms) + '</span>';
+    return ' <span class="muted">· ' + parts + '</span>';
 }
 
 // Mục "Lịch sử": các buổi đã hoàn thành, mới nhất ở trên
