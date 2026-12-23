@@ -900,3 +900,16 @@ nav button    { font-size: 13px; }
     text-transform: none;
     letter-spacing: 0;
 }
+
+.suggest-menu {
+    margin-top: 16px;
+}
+
+.suggest-menu summary {
+    cursor: pointer;
+}
+
+.suggest-done {
+    color:       var(--tone-good);
+    font-weight: 700;
+}

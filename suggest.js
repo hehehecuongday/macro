@@ -11,6 +11,7 @@ const SUGGEST_SHOW       = 5;     // tối đa bao nhiêu lựa chọn mỗi mac
 const SUGGEST_MIN_LEFT_P = 8;     // đạm còn thiếu ít hơn số này (g) thì coi như đủ
 const SUGGEST_MIN_LEFT_C = 15;    // carb còn thiếu ít hơn số này (g) thì coi như đủ
 const SUGGEST_MIN_LEFT_F = 8;     // béo còn thiếu ít hơn số này (g) thì không gợi ý
+const SUGGEST_FAT_MAX    = 20;    // gợi ý béo chỉ lấp tối đa chừng này g (béo là ưu tiên cuối)
 const SUGGEST_FAT_SLACK  = 8;     // món đạm được phép vượt phần béo còn lại tối đa bao nhiêu g
 const SUGGEST_MAX_UNITS  = 4;     // món tính theo quả/hộp: phải ăn nhiều hơn số này thì bỏ qua
 const SUGGEST_MAX_GRAMS  = 1000;  // món nào phải ăn nhiều hơn số gram này thì bỏ qua
@@ -90,10 +91,13 @@ function buildOptions(ids, key, need, maxFat) {
     return options.slice(0, SUGGEST_SHOW);
 }
 
-function optionHtml(option) {
+function optionHtml(option, mark) {
     const macro = option.macro;
+    if (mark === undefined) {
+        mark = '';
+    }
     return '<div class="line">'
-         +     '<span class="grow">' + escapeHtml(option.food.name) + ' <b>' + amountText(option.food, option.amount) + '</b><br>'
+         +     '<span class="grow">' + mark + escapeHtml(option.food.name) + ' <b>' + amountText(option.food, option.amount) + '</b><br>'
          +         '<span class="muted">P ' + Math.round(macro.p) + ' · F ' + Math.round(macro.f)
          +         ' · C ' + Math.round(macro.c) + ' · ' + Math.round(macro.kcal) + ' kcal</span></span>'
          +     '<button class="small go" data-action="suggest-add" data-food="' + option.food.id
@@ -114,7 +118,17 @@ function sectionHtml(title, left, options, emptyText) {
 }
 
 
-// ---------- Thực đơn chuẩn (hôm đó chưa ăn gì) ----------
+// ---------- Thực đơn chuẩn (chỉ để xem, mỗi món có nút Add riêng) ----------
+
+let suggestBase     = 'gao';    // nền carb đang xem: 'gao' hoặc 'khoai'
+let suggestMenuOpen = false;    // khung "Standard menu" đang mở hay đóng (giữ nguyên khi vẽ lại)
+
+function currentMenu() {
+    if (suggestBase === 'khoai') {
+        return DAILY_MENU_KHOAI;
+    }
+    return DAILY_MENU;
+}
 
 function menuTotal(menu) {
     const entries = [];
@@ -127,30 +141,68 @@ function menuTotal(menu) {
     return sumMacro(entries);
 }
 
-function menuLinesHtml(menu) {
+// Món đã ghi trong ngày rồi thì đánh dấu ✓ cho dễ nhìn
+function foodLogged(day, foodId) {
+    for (const entry of day.meals) {
+        if (entry.foodId === foodId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function menuLinesHtml(menu, day) {
     let html = '';
+
     for (const item of menu) {
         const food = findFood(item.foodId);
-        if (food) {
-            html += '<div class="line"><span class="grow">' + escapeHtml(food.name) + '</span>'
-                 +  '<b>' + amountText(food, item.amount) + '</b></div>';
+        if (!food) {
+            continue;
         }
+
+        const option = { food: food, amount: item.amount, macro: foodMacro(food, item.amount) };
+        let mark     = '';
+        if (foodLogged(day, item.foodId)) {
+            mark = '<span class="suggest-done">✓</span> ';
+        }
+        html += optionHtml(option, mark);
     }
     return html;
 }
 
-function standardMenuHtml() {
-    const total = menuTotal(DAILY_MENU);
+function baseButtonHtml(base, label) {
+    let cls = 'small';
+    if (suggestBase === base) {
+        cls = 'small go';
+    }
+    return '<button class="' + cls + '" data-action="suggest-base" data-base="' + base + '">' + label + '</button>';
+}
 
-    return '<b>Suggested day</b> <span class="muted">· nothing logged yet</span>'
-         + '<p class="muted">Standard menu ≈ ' + Math.round(total.kcal) + ' kcal · P ' + Math.round(total.p)
-         + ' · F ' + Math.round(total.f) + ' · C ' + Math.round(total.c) + '. Rice is raw weight.</p>'
-         + menuLinesHtml(DAILY_MENU)
+// Nội dung bên trong khung "Standard menu"
+function standardMenuBodyHtml(day) {
+    const menu  = currentMenu();
+    const total = menuTotal(menu);
+
+    return '<p class="muted">≈ ' + Math.round(total.kcal) + ' kcal · P ' + Math.round(total.p)
+         + ' · F ' + Math.round(total.f) + ' · C ' + Math.round(total.c)
+         + '. Rice is raw weight. Tap Add on the foods you actually eat.</p>'
          + '<div class="suggest-buttons">'
-         +     '<button class="primary" data-action="suggest-menu" data-menu="gao">Add menu with rice</button>'
-         +     '<button class="primary" data-action="suggest-menu" data-menu="khoai">Add menu with sweet potato</button>'
+         +     baseButtonHtml('gao', 'Rice')
+         +     baseButtonHtml('khoai', 'Sweet potato')
          + '</div>'
-         + '<p class="muted">Sweet potato version: 635 g sweet potato instead of 160 g rice.</p>';
+         + menuLinesHtml(menu, day);
+}
+
+function standardMenuHtml(day, openByDefault) {
+    let open = '';
+    if (openByDefault || suggestMenuOpen) {
+        open = ' open';
+    }
+
+    return '<details class="suggest-menu" id="suggest-menu-box"' + open + '>'
+         +     '<summary class="suggest-title">Standard menu</summary>'
+         +     standardMenuBodyHtml(day)
+         + '</details>';
 }
 
 
@@ -204,8 +256,8 @@ function fillGapHtml(day, total, target) {
         }
 
         if (left.f >= SUGGEST_MIN_LEFT_F) {
-            html += sectionHtml('Fat (lowest priority)', Math.round(left.f) + ' g left',
-                                buildOptions(SUGGEST_FAT, 'f', left.f, null),
+            html += sectionHtml('Fat (lowest priority)', Math.round(left.f) + ' g left, a small amount is enough',
+                                buildOptions(SUGGEST_FAT, 'f', Math.min(left.f, SUGGEST_FAT_MAX), null),
                                 'Nothing fits.');
         }
         else {
@@ -234,10 +286,13 @@ function renderSuggest() {
     const box      = byId('today-suggest');
 
     if (day.meals.length === 0) {
-        box.innerHTML = standardMenuHtml();
+        // Chưa ăn gì: chỉ hiện thực đơn chuẩn, mở sẵn
+        box.innerHTML = '<b>Suggestions</b> <span class="muted">· nothing logged yet</span>'
+                      + standardMenuHtml(day, true);
     }
     else {
-        box.innerHTML = fillGapHtml(day, total, target);
+        // Đã ăn dở: gợi ý phần còn thiếu, kèm thực đơn chuẩn (đóng sẵn) để xem lại
+        box.innerHTML = fillGapHtml(day, total, target) + standardMenuHtml(day, false);
     }
 }
 
@@ -254,35 +309,10 @@ function addSuggested(foodId, amount) {
     showToast('Added ' + food.name);
 }
 
-function addSuggestedMenu(menuName) {
-    let menu = DAILY_MENU;
-    if (menuName === 'khoai') {
-        menu = DAILY_MENU_KHOAI;
-    }
-
-    const day     = editDay(currentDate);
-    const missing = [];
-
-    for (const item of menu) {
-        const food = findFood(item.foodId);
-        if (food) {
-            day.meals.push(makeEntry(food, item.amount, ''));
-        }
-        else {
-            missing.push(item.foodId);
-        }
-    }
-
-    saveDb();
-    renderAll();
-
-    if (missing.length > 0) {
-        alert('Missing from the food library (deleted): ' + missing.join(', '));
-    }
-}
-
 function setupSuggest() {
-    byId('today-suggest').addEventListener('click', function (event) {
+    const box = byId('today-suggest');
+
+    box.addEventListener('click', function (event) {
         const button = event.target.closest('button');
         if (!button) {
             return;
@@ -291,8 +321,18 @@ function setupSuggest() {
         if (button.dataset.action === 'suggest-add') {
             addSuggested(button.dataset.food, Number(button.dataset.amount));
         }
-        else if (button.dataset.action === 'suggest-menu') {
-            addSuggestedMenu(button.dataset.menu);
+        else if (button.dataset.action === 'suggest-base') {
+            suggestBase = button.dataset.base;
+            renderSuggest();
+        }
+    });
+
+    // Nhớ khung Standard menu do bạn mở hay đóng, để thêm món xong không bị đóng lại.
+    // Lúc bấm summary thì trạng thái chưa đổi, nên giá trị mới là ngược lại với open hiện tại.
+    box.addEventListener('click', function (event) {
+        const summary = event.target.closest('summary');
+        if (summary) {
+            suggestMenuOpen = !summary.parentElement.open;
         }
     });
 }

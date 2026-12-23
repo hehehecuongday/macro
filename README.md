@@ -94,13 +94,13 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 
 ## Cập nhật 22/12
 - **Macro mặc định mới**: 130P / 50F / 197C ≈ 1.760 kcal (cho ngày đi khoảng 10k bước). Ai còn đúng mức cũ 130/46/168 thì app tự đổi 1 lần; ai đã tự sửa số khác thì giữ nguyên.
-- **Thực đơn hằng ngày** (`DAILY_MENU`) đổi theo macro mới: gạo 160 g (sống), ức gà 350 g, rau 300 g, trứng vịt 3, chuối 2, sữa chua 2, dầu ăn 5 g ≈ 133P / 49F / 196C. Có bản dùng khoai lang 635 g thay gạo (`DAILY_MENU_KHOAI`).
-- **Gợi ý món** ở tab Hôm nay: hôm đó chưa ghi món nào thì hiện thực đơn chuẩn (nút thêm cả ngày bằng gạo hoặc khoai lang). Đã ăn dở hoặc ăn ngoài thì hiện các món lấp phần còn thiếu, ưu tiên đạm, rồi carb, rồi béo; món đạm quá béo bị ẩn khi béo gần hết. Danh sách món gợi ý sửa ở `SUGGEST_PROTEIN`, `SUGGEST_CARB`, `SUGGEST_FAT` trong `data.js`.
-- **Lịch sử tập** hiện thêm số bài và số set (`52 min · 9 exercises · 11 sets`). Danh sách buổi mẫu hiện số bài và số set dự định. Chỉ đếm set đã ghi đủ số liệu; bài từng bên (uni) mỗi bên tính 1 set. Dòng Lifting ở tab Hôm nay cũng đếm theo cách này.
+- **Thực đơn hằng ngày** (`DAILY_MENU`) đổi theo macro mới: gạo 160 g (sống), ức gà 300 g, rau 300 g, trứng vịt 4, chuối 2, sữa chua 2 ≈ 131P / 53F / 197C ≈ 1.790 kcal (không dùng dầu ăn). Có bản dùng khoai lang 635 g thay gạo (`DAILY_MENU_KHOAI`).
+- **Gợi ý món** ở tab Hôm nay: hôm đó chưa ghi món nào thì hiện thực đơn chuẩn chỉ để xem (chọn nền gạo hoặc khoai lang, mỗi món có nút Add riêng, không có nút thêm cả ngày). Khi đã ăn dở, thực đơn chuẩn nằm trong khung Standard menu đóng sẵn, món đã ghi có dấu ✓. Đã ăn dở hoặc ăn ngoài thì hiện các món lấp phần còn thiếu, ưu tiên đạm, rồi carb, rồi béo; món đạm quá béo bị ẩn khi béo gần hết. Gợi ý béo ưu tiên trứng, cá béo, thịt, không gợi ý dầu ăn. Danh sách món gợi ý sửa ở `SUGGEST_PROTEIN`, `SUGGEST_CARB`, `SUGGEST_FAT` trong `data.js`.
+- **Lịch sử tập** hiện thêm số bài và số set (`52 min · 9 exercises · 11 sets`). Danh sách buổi mẫu hiện số bài và số set dự định. Chỉ đếm set đã ghi đủ số liệu; bài từng bên (uni) cũng chỉ tính 1 set cho mỗi dòng set. Dòng Lifting ở tab Hôm nay cũng đếm theo cách này.
 
 ## Giao diện kiểu Mr. Olympia (22/12)
 - Nền xám than, thẻ xám đậm, màu nhấn đỏ crimson (`#d22d31`), chữ đỏ sáng `#ff6b6f` cho chữ nhỏ trên nền tối.
 - Tiêu đề, số lớn, nút chính và thanh tab dưới dùng font **Rajdhani IN HOA**; nội dung vẫn là Be Vietnam Pro.
 - Chỉ lấy màu và kiểu chữ. Không dùng logo, ảnh hay thương hiệu của Mr. Olympia.
-- Đổi màu ở khối `:root` trong `style.css`. Icon app đã vẽ lại nền tối, thanh đỏ (iPhone phải xoá icon cũ rồi thêm lại mới đổi icon).
+- Đổi màu ở khối `:root` trong `style.css`. Icon app vẽ lại: nền tối, vòng chữ O tròn trắng, vạch đỏ, chữ MACRO (vẽ riêng, không phải logo Olympia) (iPhone phải xoá icon cũ rồi thêm lại mới đổi icon).
 
