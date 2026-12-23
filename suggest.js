@@ -130,29 +130,36 @@ function currentMenu() {
     return DAILY_MENU;
 }
 
-function menuTotal(menu) {
-    const entries = [];
-    for (const item of menu) {
-        const food = findFood(item.foodId);
-        if (food) {
-            entries.push(makeEntry(food, item.amount, ''));
-        }
-    }
-    return sumMacro(entries);
-}
-
-// Món đã ghi trong ngày rồi thì đánh dấu ✓ cho dễ nhìn
-function foodLogged(day, foodId) {
+// Tổng lượng món `foodId` đã ghi trong ngày (0 nếu chưa ghi)
+function loggedAmount(day, foodId) {
+    let amount = 0;
     for (const entry of day.meals) {
         if (entry.foodId === foodId) {
-            return true;
+            amount += entry.amount;
         }
     }
-    return false;
+    return amount;
 }
 
-function menuLinesHtml(menu, day) {
-    let html = '';
+// Thứ tự giảm bớt món cố định khi macro đã đủ (món đầu danh sách giảm trước)
+const MENU_DROP_FAT     = ['trungvit', 'trungga'];            // béo đã đủ → bỏ trứng
+const MENU_DROP_PROTEIN = ['trungvit', 'trungga', 'suachua']; // đạm đã đủ → bỏ trứng, sữa chua
+const MENU_DROP_CARB    = ['chuoi'];                          // carb đã đủ → bỏ chuối
+
+// Thực đơn chuẩn tự co giãn theo phần macro còn lại:
+// - Món đã ghi: giữ nguyên (đánh dấu ✓), lượng đã ăn.
+// - Rau, trứng, chuối, sữa chua chưa ghi: giữ lượng trong DAILY_MENU, nhưng giảm bớt (hoặc bỏ) nếu macro đó đã đủ.
+// - Gạo/khoai (món tinh bột đầu tiên) tính theo carb còn lại, ức gà tính theo đạm còn lại.
+// Trả về { lines: [{ food, amount, macro, done }], total: macro cả ngày nếu ăn đúng thực đơn }
+function adaptMenu(menu, day, target) {
+    const eaten = sumMacro(day.meals);
+    const left  = { p: target.p - eaten.p, f: target.f - eaten.f, c: target.c - eaten.c };
+
+    // Phân loại các món trong thực đơn
+    const logged = [];   // món đã ghi
+    const fixed  = [];   // món cố định chưa ghi
+    let baseFood    = null;
+    let proteinFood = null;
 
     for (const item of menu) {
         const food = findFood(item.foodId);
@@ -160,9 +167,117 @@ function menuLinesHtml(menu, day) {
             continue;
         }
 
-        const option = { food: food, amount: item.amount, macro: foodMacro(food, item.amount) };
+        const amountLogged = loggedAmount(day, item.foodId);
+        if (amountLogged > 0) {
+            logged.push({ food: food, amount: amountLogged, macro: foodMacro(food, amountLogged), done: true });
+        }
+        else if (baseFood === null && food.group === 'tinhbot') {
+            baseFood = food;
+        }
+        else if (item.foodId === 'ucga') {
+            proteinFood = food;
+        }
+        else {
+            fixed.push({ food: food, amount: item.amount, macro: foodMacro(food, item.amount), done: false });
+        }
+    }
+
+    // Giảm dần từng đơn vị (quả/hộp) của món cố định cho đến khi vừa phần macro còn lại, hết thì bỏ món
+    const shrinkFixed = function (ids, key) {
+        for (const id of ids) {
+            for (let i = 0; i < fixed.length; i++) {
+                if (fixed[i].food.id !== id) {
+                    continue;
+                }
+
+                while (fixed[i].amount > 0 && left[key] - fixedSum(key) < 0) {
+                    fixed[i].amount -= 1;
+                    fixed[i].macro   = foodMacro(fixed[i].food, fixed[i].amount);
+                }
+                if (fixed[i].amount <= 0) {
+                    fixed.splice(i, 1);
+                }
+                break;
+            }
+        }
+    };
+    const fixedSum = function (key) {
+        let sum = 0;
+        for (const line of fixed) {
+            sum += line.macro[key];
+        }
+        return sum;
+    };
+    shrinkFixed(MENU_DROP_FAT,     'f');
+    shrinkFixed(MENU_DROP_PROTEIN, 'p');
+    shrinkFixed(MENU_DROP_CARB,    'c');
+
+    let fixedP = 0;
+    let fixedC = 0;
+    for (const line of fixed) {
+        fixedP += line.macro.p;
+        fixedC += line.macro.c;
+    }
+
+    // Carb nền lấp phần carb còn lại sau các món cố định
+    let baseLine = null;
+    if (baseFood !== null) {
+        const needC = left.c - fixedC;
+        if (needC > 0) {
+            const amount = roundAmount(baseFood, needC / baseFood.c * 100);
+            if (amount > 0) {
+                baseLine = { food: baseFood, amount: amount, macro: foodMacro(baseFood, amount), done: false };
+                left.p  -= baseLine.macro.p;
+            }
+        }
+    }
+
+    // Ức gà lấp phần đạm còn lại (sau món cố định và carb nền)
+    let proteinLine = null;
+    if (proteinFood !== null) {
+        const needP = left.p - fixedP;
+        if (needP > 0) {
+            const amount = roundAmount(proteinFood, needP / proteinFood.p * 100);
+            if (amount > 0) {
+                proteinLine = { food: proteinFood, amount: amount, macro: foodMacro(proteinFood, amount), done: false };
+            }
+        }
+    }
+
+    // Ghép lại theo thứ tự thực đơn: món đã ghi, carb nền, ức gà, rồi các món cố định
+    const lines = logged.slice();
+    if (baseLine) {
+        lines.push(baseLine);
+    }
+    if (proteinLine) {
+        lines.push(proteinLine);
+    }
+    for (const line of fixed) {
+        lines.push(line);
+    }
+
+    // Tổng cả ngày = đã ăn + các món chưa ghi trong thực đơn
+    let p = eaten.p;
+    let f = eaten.f;
+    let c = eaten.c;
+    for (const line of lines) {
+        if (!line.done) {
+            p += line.macro.p;
+            f += line.macro.f;
+            c += line.macro.c;
+        }
+    }
+    return { lines: lines, total: { p: p, f: f, c: c, kcal: kcalOf(p, f, c) } };
+}
+
+// Món đã ghi trong ngày rồi thì đánh dấu ✓ cho dễ nhìn
+function menuLinesHtml(lines) {
+    let html = '';
+
+    for (const line of lines) {
+        const option = { food: line.food, amount: line.amount, macro: line.macro };
         let mark     = '';
-        if (foodLogged(day, item.foodId)) {
+        if (line.done) {
             mark = '<span class="suggest-done">✓</span> ';
         }
         html += optionHtml(option, mark);
@@ -180,17 +295,19 @@ function baseButtonHtml(base, label) {
 
 // Nội dung bên trong khung "Standard menu"
 function standardMenuBodyHtml(day) {
-    const menu  = currentMenu();
-    const total = menuTotal(menu);
+    const settings = db.settings;
+    const target   = { p: settings.targetP, f: settings.targetF, c: settings.targetC };
+    const adapted  = adaptMenu(currentMenu(), day, target);
+    const total    = adapted.total;
 
-    return '<p class="muted">≈ ' + Math.round(total.kcal) + ' kcal · P ' + Math.round(total.p)
+    return '<p class="muted">Whole day with this menu ≈ ' + Math.round(total.kcal) + ' kcal · P ' + Math.round(total.p)
          + ' · F ' + Math.round(total.f) + ' · C ' + Math.round(total.c)
-         + '. Rice is raw weight. Tap Add on the foods you actually eat.</p>'
+         + '. Amounts are recalculated from what you have already eaten. Rice is raw weight. Tap Add on the foods you actually eat.</p>'
          + '<div class="suggest-buttons">'
          +     baseButtonHtml('gao', 'Rice')
          +     baseButtonHtml('khoai', 'Sweet potato')
          + '</div>'
-         + menuLinesHtml(menu, day);
+         + menuLinesHtml(adapted.lines);
 }
 
 function standardMenuHtml(day, openByDefault) {
