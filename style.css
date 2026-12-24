@@ -888,6 +888,7 @@ button.small.go { font-size: 16px; }
 nav button    { font-size: 13px; }
 .suggest-title { font-size: 19px; color: var(--accent-text); }
 
+#today-plan > b:first-child,
 #today-suggest > b:first-child {
     font-family:    var(--head-font);
     font-size:      21px;
@@ -912,4 +913,14 @@ nav button    { font-size: 13px; }
 .suggest-done {
     color:       var(--tone-good);
     font-weight: 700;
+}
+
+/* Thẻ kế hoạch vận động */
+.bar-row.ok .bar div {
+    background: var(--tone-good);
+}
+
+.remind {
+    color:       var(--accent-text);
+    font-weight: 600;
 }

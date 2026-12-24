@@ -295,8 +295,7 @@ function baseButtonHtml(base, label) {
 
 // Nội dung bên trong khung "Standard menu"
 function standardMenuBodyHtml(day) {
-    const settings = db.settings;
-    const target   = { p: settings.targetP, f: settings.targetF, c: settings.targetC };
+    const target   = todayTargets(currentDate);
     const adapted  = adaptMenu(currentMenu(), day, target);
     const total    = adapted.total;
 
@@ -398,8 +397,7 @@ function fillGapHtml(day, total, target) {
 function renderSuggest() {
     const day      = readDay(currentDate);
     const total    = sumMacro(day.meals);
-    const settings = db.settings;
-    const target   = { p: settings.targetP, f: settings.targetF, c: settings.targetC };
+    const target   = todayTargets(currentDate);
     const box      = byId('today-suggest');
 
     if (day.meals.length === 0) {

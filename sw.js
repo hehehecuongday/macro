@@ -186,6 +186,7 @@ const FILES = [
     'data-train.js',
     'store.js',
     'tab-today.js',
+    'plan.js',
     'suggest.js',
     'tab-food.js',
     'tab-activity.js',

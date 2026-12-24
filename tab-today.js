@@ -25,11 +25,20 @@ function macroBar(label, eaten, target) {
          + '</div>';
 }
 
+// Ghi chú dưới thanh macro khi hôm nay đang bù calo
+function catchUpNote(goal) {
+    if (goal.carbCut > 0) {
+        return '<p class="muted">Carb target lowered by ' + goal.carbCut + ' g to catch up after an over-target day.</p>';
+    }
+    return '';
+}
+
 function renderToday() {
     const day      = readDay(currentDate);
     const total    = sumMacro(day.meals);
     const settings = db.settings;
-    const target   = kcalOf(settings.targetP, settings.targetF, settings.targetC);
+    const goal     = todayTargets(currentDate);   // mục tiêu macro sau khi trừ phần bù calo (nếu có)
+    const target   = kcalOf(goal.p, goal.f, goal.c);
     const left     = Math.round(target - total.kcal);
 
     let leftText = left + ' kcal left';
@@ -40,9 +49,10 @@ function renderToday() {
     byId('today-macro').innerHTML =
           '<div class="big">' + Math.round(total.kcal) + ' <small>/ ' + Math.round(target) + ' kcal</small></div>'
         + '<div class="muted">' + leftText + '</div>'
-        + macroBar('Protein', total.p, settings.targetP)
-        + macroBar('Fat',     total.f, settings.targetF)
-        + macroBar('Carb',    total.c, settings.targetC);
+        + macroBar('Protein', total.p, goal.p)
+        + macroBar('Fat',     total.f, goal.f)
+        + macroBar('Carb',    total.c, goal.c)
+        + catchUpNote(goal);
 
     // Cân nặng
     let weightText = 'not set';
@@ -94,6 +104,7 @@ function renderToday() {
         + '<div class="line"><span>Cardio</span><b>'   + cardioText + '</b></div>'
         + '<div class="line"><span>Lifting</span><b>'   + trainText  + '</b></div>';
 
+    renderPlan();
     renderSuggest();
 
     // Mục tiêu
@@ -182,6 +193,7 @@ function importBackup(file) {
 }
 
 function setupToday() {
+    setupPlan();
     setupSuggest();
     byId('target-save').addEventListener('click', saveTargets);
     byId('backup-export').addEventListener('click', exportBackup);

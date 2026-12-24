@@ -28,6 +28,7 @@ Giữ nguyên link thì dữ liệu trên iPhone không mất. Đừng xoá icon
 | `data-train.js` | Loại cardio, danh sách bài tập có sẵn |
 | `store.js` | Lưu dữ liệu, tính macro, hàm dùng chung |
 | `tab-today.js` | Tab Hôm nay, mục tiêu, sao lưu |
+| `plan.js` | Thẻ Movement today (mục tiêu bước, bù calo khi ăn lố, nút Paste steps) |
 | `suggest.js` | Gợi ý món ở tab Hôm nay (thực đơn chuẩn, lấp phần macro còn thiếu) |
 | `tab-food.js` | Tab Ăn |
 | `tab-activity.js` | Tab Vận động |
@@ -104,3 +105,13 @@ protein, fat, carb là tự ước lượng. Nên sửa trong tab Ăn > Kho món
 - Chỉ lấy màu và kiểu chữ. Không dùng logo, ảnh hay thương hiệu của Mr. Olympia.
 - Đổi màu ở khối `:root` trong `style.css`. Icon app vẽ lại: nền tối, vòng chữ O tròn trắng, vạch đỏ, chữ MACRO (vẽ riêng, không phải logo Olympia) (iPhone phải xoá icon cũ rồi thêm lại mới đổi icon).
 
+
+
+## Kế hoạch vận động và bù calo (plan.js, 24/12)
+
+- Thẻ **Movement today** ở tab Today: số bước hôm nay so với mục tiêu (mục tiêu bước đặt ở tab Activity, chưa đặt thì dùng 10.000).
+- Ngày nào ăn vượt mục tiêu kcal quá 300 thì phần vượt thành "nợ" của tuần (Thứ 2 đến Chủ nhật). Nợ được trả vào các ngày SAU đó, mỗi ngày tối đa 300 kcal.
+- Mỗi ngày phần trả chia 50/50: ăn bớt carb (mục tiêu carb hôm đó tự giảm, thanh macro và gợi ý món dùng mục tiêu đã giảm) và đi thêm (quy ra bước hoặc phút cardio).
+- Cardio và tập tạ đã ghi được trừ vào phần phải đi thêm nên mục tiêu bước tự giảm. Các ngày đã qua được coi như làm đúng kế hoạch.
+- Hằng số chỉnh ở đầu `plan.js`: `PLAN_OVER_KCAL`, `PLAN_MAX_PER_DAY`, `PLAN_FOOD_SHARE`, `STEP_KCAL_PER_KG`, `LIFT_KCAL_PER_MIN`, `CARDIO_MET`. Các con số kcal là ước lượng (sai số khoảng ±30%).
+- **Paste steps**: Phím tắt iPhone đọc số bước từ Health, copy vào clipboard. Mở app, bấm Paste steps. Nhắc 21h do Phím tắt hiện thông báo.
